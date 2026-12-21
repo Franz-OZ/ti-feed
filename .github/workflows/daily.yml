@@ -41,6 +41,14 @@ jobs:
       - name: Build the feed
         run: python scraper/build_site.py
 
+      # only the pictures' addresses are kept; the pictures stay on the chapters' sites
+      - name: Find pictures
+        continue-on-error: true
+        timeout-minutes: 10
+        run: |
+          python scraper/images.py
+          python scraper/build_site.py
+
       # full articles go to a separate private repository; switched on by scraper/connect_archive.sh
       - name: Open the private archive
         id: archive

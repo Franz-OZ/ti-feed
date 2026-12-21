@@ -15,6 +15,7 @@ import json, re, sqlite3
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
+import images
 from textrules import clean_excerpt, clean_title, is_calendar
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -132,6 +133,9 @@ def main():
         s = store["posts"].get(r["id"], {})
         r["title_en"], r["summary_en"], r["written_in"] = s.get("title"), s.get("summary"), s.get("language")
         r["no_english"] = store["failed"].get(r["id"], {}).get("tries", 0) >= 3      # summarise.py has given up on it
+    pictures = images.choose(out, images.load())       # addresses only, found by images.py
+    for r in out:
+        r["image"] = pictures.get(r["id"])
     summaries = {"on": bool(store["posts"]), "waiting": sum(not r["title_en"] and not r["no_english"] for r in out), "error": store["error"]}
     OUT.parent.mkdir(exist_ok=True)
     with open(OUT, "w", encoding="utf-8") as f:

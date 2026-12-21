@@ -78,7 +78,7 @@
       }
     },
     "Greece": {
-      "base": "https://transparency.gr",
+      "base": "https://transparency.gr", "no_embed": true,
       "methods": {
         "wp": "auto"
       }
@@ -173,7 +173,7 @@
       "timeout": 90
     },
     "Slovakia": {
-      "base": "https://transparency.sk",
+      "base": "https://transparency.sk", "no_embed": true,
       "methods": {
         "wp": "auto"
       }
