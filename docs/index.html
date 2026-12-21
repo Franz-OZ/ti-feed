@@ -77,31 +77,51 @@ aside .in{padding:12px 14px}
 .empty{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:28px;text-align:center;color:var(--mute)}
 #status{color:var(--mute);padding:20px 4px}
 @media(prefers-reduced-motion:no-preference){article{transition:border-color .15s}}
-.hl{list-style:none;margin:0;padding:0;font-size:13px}
-.hl li{padding:6px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}
-.hl small{display:block;color:var(--mute);font-size:12px}
-.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px}
-#health summary{cursor:pointer;font-size:13px;padding:6px 0}
+#health{scroll-margin-top:80px}
+#pill{order:3;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border:1px solid #33467a;border-radius:22px;background:#14295c;color:#fff;font-size:14px;font-weight:600;text-decoration:none;white-space:nowrap}
+#pill[hidden]{display:none}
+.hs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 10px}
+.hs div{font-size:12px;color:var(--mute)}.hs strong{display:block;font-size:20px;line-height:1.1;color:var(--ink)}
+.warn{font-size:13px;font-weight:600;margin:0 0 10px;padding:8px 10px;border-left:4px solid #d32f2f;background:var(--rail)}
+#health h4{font-size:13px;margin:14px 0 2px}
+.hl{list-style:none;margin:0;padding:0;font-size:14px}
+.hl li{padding:8px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}
+.hl .top{display:flex;align-items:center;gap:8px}
+.hl .top a{font-weight:600;text-decoration:none}.hl .top a:hover{text-decoration:underline}
+.hl .top em{font-style:normal;margin-left:auto;font-size:12px;color:var(--mute);white-space:nowrap}
+.hl small{display:block;color:var(--mute);font-size:12px;margin-top:2px}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;flex:none}
+.hist{display:flex;gap:2px;margin-top:5px}
+.hist i{height:10px;flex:0 1 8px;border-radius:2px}
+.s-ok{background:#2e9e5b}.s-partial{background:#e08600}.s-failed{background:#d32f2f}
+.key{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:var(--mute);margin:8px 0 0}
+.key span{display:inline-flex;gap:5px;align-items:center}
+#health summary{cursor:pointer;font-size:14px;font-weight:600;padding:10px 0;min-height:40px}
 </style>
 </head>
 <body>
 <header>
   <h1>TI chapters <span>/all</span></h1>
+  <a id="pill" href="#health" hidden></a>
   <input id="q" type="search" placeholder="Search titles and excerpts" aria-label="Search posts" autocomplete="off">
 </header>
 <div class="wrap">
   <main>
     <div class="bar">
-      <label for="stubs"><input id="stubs" type="checkbox"> Hide short posts</label>
+      <label for="cal"><input id="cal" type="checkbox"> <span id="callab">Show calendar entries</span></label>
     </div>
     <div id="feed"><p id="status">Loading posts…</p></div>
   </main>
   <aside>
+    <section class="box" id="health" aria-labelledby="hh">
+      <h3 id="hh">Site status</h3>
+      <div class="in" id="hbody"><p class="note">Loading…</p></div>
+    </section>
     <div class="box">
       <h3>About this feed</h3>
       <div class="in">
         <div class="stats" id="stats"></div>
-        <p class="note">A permanent archive of posts from Transparency International chapter websites, checked daily<span id="upd"></span>. New posts are added and nothing is removed. Titles and excerpts are in each site's own language; follow the link to read the full post. Short posts are calendar entries, notices and other posts with little text.</p>
+        <p class="note">A permanent archive of posts from Transparency International chapter websites, checked twice a day<span id="upd"></span>. New posts are added and nothing is removed. Titles and excerpts are in each site's own language; follow the link to read the full post. Calendar entries (short meeting notices, mostly from Lithuania) are hidden unless you tick the box above the feed.</p>
       </div>
     </div>
     <div class="box">
@@ -111,14 +131,6 @@ aside .in{padding:12px 14px}
     <div class="box">
       <h3>Countries</h3>
       <div class="in"><ul class="comms" id="comms"></ul></div>
-    </div>
-    <div class="box" id="health" hidden>
-      <h3>Site status</h3>
-      <div class="in">
-        <p class="note" id="hsum"></p>
-        <ul class="hl" id="hbad"></ul>
-        <details><summary>All sites</summary><ul class="hl" id="hall"></ul></details>
-      </div>
     </div>
   </aside>
 </div>
@@ -135,12 +147,12 @@ const ago=d=>{const s=(Date.now()-d)/1000;if(s<3600)return Math.max(1,Math.round
 const dayKey=d=>d.toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
 
 let posts=[],open=new Set();
-const st=Object.assign({country:null,types:Object.keys(TYPES),q:"",stubs:false},window.claude?.hot?.data||{});
+const st=Object.assign({country:null,types:Object.keys(TYPES),q:"",cal:false},window.claude?.hot?.data||{});
 window.claude?.hot?.snapshot?.(()=>st);
 
 function visible(){
   const q=st.q.trim().toLowerCase();
-  let v=posts.filter(p=>(!st.country||p.country===st.country)&&st.types.includes(p.post_type)&&(!st.stubs||!p.is_stub)&&(!q||p._hay.includes(q)));
+  let v=posts.filter(p=>(!st.country||p.country===st.country)&&st.types.includes(p.post_type)&&(st.cal||!p.is_calendar)&&(!q||p._hay.includes(q)));
   v.sort((a,b)=>b._d-a._d);
   return v;
 }
@@ -164,16 +176,33 @@ function card(p,i){
       </div>
     </div></article>`;
 }
+const STATE={ok:"Scraped",partial:"Partly scraped",failed:"Not scraped"};
 function health(h){
-  const all=Object.entries(h.sites);if(!all.length)return;
-  const day=d=>new Date(d).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"});
-  const kind=s=>s.state==="failed"?["#d32f2f","Not working"]:s.state==="partial"?["#e08600","Partly working"]:s.quiet?["#e08600","Unusually quiet"]:["#2e9e5b","Working"];
-  const row=([c,s])=>{const[col,l]=kind(s);return `<li><span class="dot" style="background:${col}"></span>${esc(c)}<small>${esc([l,...s.problems,s.last_post?"last post "+day(s.last_post):"no posts since the archive began"].join(" · "))}</small></li>`};
-  const bad=all.filter(([,s])=>s.state!=="ok"),quiet=all.filter(([,s])=>s.state==="ok"&&s.quiet);
-  $("hsum").textContent=(bad.length?`${all.length-bad.length} of ${all.length} chapter websites were read without problems at the last check. Posts may be missing from:`:`All ${all.length} chapter websites were read without problems at the last check.`);
-  $("hbad").innerHTML=[...bad,...quiet].map(row).join("");
-  $("hall").innerHTML=all.map(row).join("");
-  $("health").hidden=false;
+  const all=Object.entries(h.sites||{});
+  if(!all.length||!h.run_at){$("hbody").innerHTML=`<p class="note">The first check hasn't finished yet.</p>`;return}
+  const day=d=>new Date(d).toLocaleDateString("en-GB",{day:"numeric",month:"short"});
+  const time=d=>new Date(d).toLocaleString("en-GB",{day:"numeric",month:"long",hour:"2-digit",minute:"2-digit"});
+  const hours=(Date.now()-new Date(h.run_at))/36e5,stale=hours>20;
+  const by=k=>all.filter(([,s])=>s.state===k),failed=by("failed"),partial=by("partial"),ok=by("ok"),quiet=ok.filter(([,s])=>s.quiet);
+  const hist=s=>s.history&&s.history.length?`<div class="hist" role="img" aria-label="Last ${s.history.length} checks, ${s.history.filter(x=>x.state==="ok").length} without problems">${s.history.map(x=>`<i class="s-${esc(x.state)}" title="${esc(time(x.at)+": "+STATE[x.state])}"></i>`).join("")}</div>`:"";
+  const row=([c,s])=>{
+    const info=[...s.problems];
+    if(s.state!=="ok")info.push(s.last_ok?"last scraped fully "+time(s.last_ok):"not scraped fully since checks began");
+    info.push(s.last_post?"newest post "+day(s.last_post):"no posts since the archive began");
+    if(s.new_posts)info.push(`${s.new_posts} new at the last check`);
+    return `<li><div class="top"><span class="dot s-${esc(s.state)}"></span><a href="https://${esc(s.site)}" target="_blank" rel="noopener">${esc(c)}</a><em>${STATE[s.state]}</em></div><small>${esc(info.join(" · "))}</small>${hist(s)}</li>`};
+  const block=(t,list)=>list.length?`<h4>${t}</h4><ul class="hl">${list.map(row).join("")}</ul>`:"";
+  $("hbody").innerHTML=
+    (stale?`<p class="warn">No check has run since ${esc(time(h.run_at))}. The feed may be out of date for every site.</p>`:"")+
+    `<div class="hs"><div><strong>${ok.length}</strong>scraped</div><div><strong>${partial.length}</strong>partly</div><div><strong>${failed.length}</strong>not scraped</div></div>`+
+    `<p class="note">Last check: ${esc(time(h.run_at))}. Checked every morning and late afternoon.</p>`+
+    block("Not scraped",failed)+block("Partly scraped: posts may be missing",partial)+block("Scraped, but unusually quiet",quiet)+
+    (failed.length||partial.length?"":`<p class="note" style="margin-top:8px">Every site was scraped at the last check.</p>`)+
+    `<details${matchMedia("(min-width:901px)").matches&&location.hash==="#health"?" open":""}><summary>All ${all.length} sites</summary><ul class="hl">${all.map(row).join("")}</ul>`+
+    `<p class="key"><span>Each square is one check, newest on the right:</span><span><i class="dot s-ok"></i>scraped</span><span><i class="dot s-partial"></i>partly</span><span><i class="dot s-failed"></i>not scraped</span></p></details>`;
+  const worst=stale||failed.length?"failed":partial.length?"partial":"ok";
+  $("pill").innerHTML=`<span class="dot s-${worst}"></span>${stale?"Not updated today":`${ok.length} of ${all.length} sites scraped`}`;
+  $("pill").hidden=false;
 }
 let cur=[];
 function render(){
@@ -181,23 +210,25 @@ function render(){
   let html="",last="";
   cur.forEach((p,i)=>{const k=dayKey(p._d);if(k!==last){html+=`<div class="day">${esc(k)}</div>`;last=k}html+=card(p,i)});
   $("feed").innerHTML=html||`<div class="empty">No posts match these filters.</div>`;
-  $("stubs").checked=st.stubs;
+  $("cal").checked=st.cal;
+  const shown=posts.filter(p=>st.cal||!p.is_calendar);
+  $("callab").textContent=`Show calendar entries (${posts.filter(p=>p.is_calendar).length})`;
   if($("q").value!==st.q)$("q").value=st.q;
-  const counts={};posts.forEach(p=>counts[p.country]=(counts[p.country]||0)+1);
+  const counts={};posts.forEach(p=>counts[p.country]=0);shown.forEach(p=>counts[p.country]=(counts[p.country]||0)+1);
   const list=Object.entries(counts).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0]));
-  $("comms").innerHTML=`<li><button data-c="" aria-pressed="${!st.country}"><span class="av" style="background:var(--acc)">all</span>All countries<span class="n">${posts.length}</span></button></li>`+
+  $("comms").innerHTML=`<li><button data-c="" aria-pressed="${!st.country}"><span class="av" style="background:var(--acc)">all</span>All countries<span class="n">${shown.length}</span></button></li>`+
     list.map(([c,n])=>`<li><button data-c="${esc(c)}" aria-pressed="${st.country===c}"><span class="av" style="background:${colorOf(c)}">${esc(ISO[c]||"")}</span>${esc(c)}<span class="n">${n}</span></button></li>`).join("");
-  const tc={};posts.forEach(p=>tc[p.post_type]=(tc[p.post_type]||0)+1);
+  const tc={};shown.forEach(p=>tc[p.post_type]=(tc[p.post_type]||0)+1);
   $("types").innerHTML=Object.entries(TYPES).filter(([k])=>tc[k]).map(([k,[l,c]])=>`<button data-t="${k}" aria-pressed="${st.types.includes(k)}" style="background:${c}">${esc(l)} ${tc[k]}</button>`).join("");
   const first=posts.length?new Date(Math.min(...posts.map(p=>p._d))):null;
-  $("stats").innerHTML=`<div><strong>${posts.length}</strong>posts</div><div><strong>${Object.keys(counts).length}</strong>countries</div><div><strong>${first?esc(first.toLocaleDateString("en-GB",{month:"short",year:"numeric"})):"–"}</strong>archive since</div>`;
+  $("stats").innerHTML=`<div><strong>${shown.length}</strong>posts</div><div><strong>${Object.keys(counts).length}</strong>countries</div><div><strong>${first?esc(first.toLocaleDateString("en-GB",{month:"short",year:"numeric"})):"–"}</strong>archive since</div>`;
 }
 document.addEventListener("click",e=>{
   const o=e.target.closest("[data-o]");if(o){const p=cur[+o.dataset.o];open.has(p.url)?open.delete(p.url):open.add(p.url);render();return}
   const c=e.target.closest("[data-c]");if(c){st.country=c.dataset.c||null;render();scrollTo({top:0});return}
   const t=e.target.closest("[data-t]");if(t){const k=t.dataset.t;st.types=st.types.includes(k)?st.types.filter(x=>x!==k):[...st.types,k];render();return}
 });
-$("stubs").addEventListener("change",e=>{st.stubs=e.target.checked;render()});
+$("cal").addEventListener("change",e=>{st.cal=e.target.checked;render()});
 let tm;$("q").addEventListener("input",e=>{clearTimeout(tm);tm=setTimeout(()=>{st.q=e.target.value;render()},150)});
 addEventListener("claude:export",e=>e.detail.setRows("#feed",visible().map(p=>({Date:p.published_at.slice(0,10),Country:p.country,Type:(TYPES[p.post_type]||[p.post_type])[0],Title:p.title,Link:p.url,Words:String(p.word_count),Excerpt:p.excerpt}))));
 
@@ -208,7 +239,7 @@ fetch("posts.json").then(async r=>{
 }).then(d=>{
   posts=d.filter(p=>TYPES[p.post_type]).map(p=>Object.assign(p,{_d:new Date(p.published_at),_hay:[p.title,p.excerpt,p.country,p.organisation].join(" ").toLowerCase()}));
   fetch("meta.json").then(r=>r.json()).then(m=>{if(m.updated_at)$("upd").textContent=`, last checked ${new Date(m.updated_at).toLocaleString("en-GB",{day:"numeric",month:"long",year:"numeric",hour:"2-digit",minute:"2-digit"})}`}).catch(()=>{});
-  fetch("status.json").then(r=>r.json()).then(health).catch(()=>{});
+  fetch("status.json",{cache:"no-cache"}).then(r=>r.json()).then(health).catch(()=>{$("hbody").innerHTML=`<p class="note">Site status isn't available right now.</p>`});
   render();
 }).catch(err=>{$("feed").innerHTML=`<div class="empty">Couldn't load the posts: ${esc(err.message)}</div>`});
 }

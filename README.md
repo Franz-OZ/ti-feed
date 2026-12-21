@@ -8,11 +8,12 @@ A daily-updated feed of posts from Transparency International chapter websites i
 
 1. `scraper/ti_scraper.py` reads each chapter site listed in `scraper/sites.json` (WordPress API, RSS feed, sitemap or news page) and stores new posts in a local SQLite database (`data/ti_posts.db`, not committed).
 2. `scraper/build_site.py` merges them into `docs/posts.json`, keeping only titles, short excerpts and links: the full articles stay on the chapters' own websites.
-3. `docs/index.html` shows the feed, newest first, filterable by country and post type.
+3. `scraper/textrules.py` holds the rules for post types and for tidying titles and excerpts.
+4. `docs/index.html` shows the feed, newest first, filterable by country and post type.
 
-A GitHub Actions workflow (`.github/workflows/daily.yml`) runs both steps every day at 05:30 UTC, commits `docs/` and redeploys GitHub Pages. Each run looks back 14 days, so posts are still picked up after a site or the job has been down for a while.
+A GitHub Actions workflow (`.github/workflows/daily.yml`) runs both steps twice a day, at 05:30 and 16:30 UTC, commits `docs/` and redeploys GitHub Pages. Each run looks back 14 days, so posts are still picked up after a site or the job has been down for a while. Pages that earlier runs have already read are not opened again (`data/seen_pages.json` lists them), which keeps a run to a few minutes.
 
-**When a site breaks:** every run records each site's health in `docs/status.json`, shown under "Site status" on the page. After publishing, `scraper/check_health.py` marks the run as failed (which makes GitHub notify the workflow's owner, if their notifications are on) when a site has had problems two runs in a row, again on every seventh, or at once if half of all sites are down. The feed itself is still updated.
+**When a site breaks:** every run records each site's health in `docs/status.json`, shown under "Site status" on the page with each site's last 28 checks. After publishing, `scraper/check_health.py` marks the run as failed (which makes GitHub notify the workflow's owner, if their notifications are on) when a site has had problems two runs in a row, again on every fourteenth, or at once if half of all sites are down. The feed itself is still updated.
 
 ## Run locally
 

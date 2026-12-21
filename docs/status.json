@@ -8,7 +8,13 @@
    "failed_runs": 0,
    "last_ok": "2026-12-21T22:29:19+00:00",
    "last_post": "2026-12-16",
-   "quiet": false
+   "quiet": false,
+   "history": [
+    {
+     "at": "2026-12-21T22:29:19+00:00",
+     "state": "ok"
+    }
+   ]
   },
   "Belgium": {
    "site": "transparencybelgium.be",
@@ -17,7 +23,13 @@
    "failed_runs": 0,
    "last_ok": "2026-12-21T22:29:19+00:00",
    "last_post": "2026-12-21",
-   "quiet": false
+   "quiet": false,
+   "history": [
+    {
+     "at": "2026-12-21T22:29:19+00:00",
+     "state": "ok"
+    }
+   ]
   },
   "Bosnia and Herzegovina": {
    "site": "ti-bih.org",
@@ -26,7 +38,13 @@
    "failed_runs": 0,
    "last_ok": "2026-12-21T22:29:19+00:00",
    "last_post": "2026-12-16",
-   "quiet": false
+   "quiet": false,
+   "history": [
+    {
+     "at": "2026-12-21T22:29:19+00:00",
+     "state": "ok"
+    }
+   ]
   },
   "Bulgaria": {
    "site": "transparency.bg",
@@ -35,7 +53,13 @@
    "failed_runs": 0,
    "last_ok": "2026-12-21T22:29:19+00:00",
    "last_post": "2026-12-11",
-   "quiet": false
+   "quiet": false,
+   "history": [
+    {
+     "at": "2026-12-21T22:29:19+00:00",
+     "state": "ok"
+    }
+   ]
   },
   "Croatia": {
    "site": "transparency.hr",
@@ -44,7 +68,13 @@
    "failed_runs": 0,
    "last_ok": "2026-12-21T22:29:19+00:00",
    "last_post": null,
-   "quiet": false
+   "quiet": false,
+   "history": [
+    {
+     "at": "2026-12-21T22:29:19+00:00",
+     "state": "ok"
+    }
+   ]
   },
   "Czechia": {
    "site": "www.transparency.cz",
@@ -53,7 +83,13 @@
    "failed_runs": 0,
    "last_ok": "2026-12-21T22:29:19+00:00",
    "last_post": "2026-12-15",
-   "quiet": false
+   "quiet": false,
+   "history": [
+    {
+     "at": "2026-12-21T22:29:19+00:00",
+     "state": "ok"
+    }
+   ]
   },
   "Denmark": {
    "site": "transparency.dk",
@@ -62,7 +98,13 @@
    "failed_runs": 0,
    "last_ok": "2026-12-21T22:29:19+00:00",
    "last_post": "2026-12-15",
-   "quiet": false
+   "quiet": false,
+   "history": [
+    {
+     "at": "2026-12-21T22:29:19+00:00",
+     "state": "ok"
+    }
+   ]
   },
   "Estonia": {
    "site": "transparency.ee",
@@ -71,7 +113,13 @@
    "failed_runs": 0,
    "last_ok": "2026-12-21T22:29:19+00:00",
    "last_post": null,
-   "quiet": false
+   "quiet": false,
+   "history": [
+    {
+     "at": "2026-12-21T22:29:19+00:00",
+     "state": "ok"
+    }
+   ]
   },
   "France": {
    "site": "transparency-france.org",
@@ -80,7 +128,13 @@
    "failed_runs": 0,
    "last_ok": "2026-12-21T22:29:19+00:00",
    "last_post": "2026-12-04",
-   "quiet": false
+   "quiet": false,
+   "history": [
+    {
+     "at": "2026-12-21T22:29:19+00:00",
+     "state": "ok"
+    }
+   ]
   },
   "Georgia": {
    "site": "transparency.ge",
@@ -89,7 +143,13 @@
    "failed_runs": 0,
    "last_ok": "2026-12-21T22:29:19+00:00",
    "last_post": "2026-12-10",
-   "quiet": false
+   "quiet": false,
+   "history": [
+    {
+     "at": "2026-12-21T22:29:19+00:00",
+     "state": "ok"
+    }
+   ]
   },
   "Germany": {
    "site": "www.transparency.de",
@@ -98,7 +158,13 @@
    "failed_runs": 0,
    "last_ok": "2026-12-21T22:29:19+00:00",
    "last_post": "2026-12-16",
-   "quiet": false
+   "quiet": false,
+   "history": [
+    {
+     "at": "2026-12-21T22:29:19+00:00",
+     "state": "ok"
+    }
+   ]
   },
   "Greece": {
    "site": "transparency.gr",
@@ -107,7 +173,13 @@
    "failed_runs": 0,
    "last_ok": "2026-12-21T22:29:19+00:00",
    "last_post": "2026-12-21",
-   "quiet": false
+   "quiet": false,
+   "history": [
+    {
+     "at": "2026-12-21T22:29:19+00:00",
+     "state": "ok"
+    }
+   ]
   },
   "Hungary": {
    "site": "transparency.hu",
@@ -116,7 +188,13 @@
    "failed_runs": 0,
    "last_ok": "2026-12-21T22:29:19+00:00",
    "last_post": "2026-12-18",
-   "quiet": false
+   "quiet": false,
+   "history": [
+    {
+     "at": "2026-12-21T22:29:19+00:00",
+     "state": "ok"
+    }
+   ]
   },
   "Ireland": {
    "site": "transparency.ie",
@@ -125,7 +203,13 @@
    "failed_runs": 0,
    "last_ok": "2026-12-21T22:29:19+00:00",
    "last_post": "2026-12-09",
-   "quiet": false
+   "quiet": false,
+   "history": [
+    {
+     "at": "2026-12-21T22:29:19+00:00",
+     "state": "ok"
+    }
+   ]
   },
   "Italy": {
    "site": "www.transparency.it",
@@ -134,7 +218,13 @@
    "failed_runs": 0,
    "last_ok": "2026-12-21T22:29:19+00:00",
    "last_post": "2026-12-18",
-   "quiet": false
+   "quiet": false,
+   "history": [
+    {
+     "at": "2026-12-21T22:29:19+00:00",
+     "state": "ok"
+    }
+   ]
   },
   "Kosovo": {
    "site": "kdi-kosova.org",
@@ -143,7 +233,13 @@
    "failed_runs": 0,
    "last_ok": "2026-12-21T22:29:19+00:00",
    "last_post": "2026-12-11",
-   "quiet": false
+   "quiet": false,
+   "history": [
+    {
+     "at": "2026-12-21T22:29:19+00:00",
+     "state": "ok"
+    }
+   ]
   },
   "Latvia": {
    "site": "delna.lv",
@@ -152,7 +248,13 @@
    "failed_runs": 0,
    "last_ok": "2026-12-21T22:29:19+00:00",
    "last_post": "2026-12-19",
-   "quiet": false
+   "quiet": false,
+   "history": [
+    {
+     "at": "2026-12-21T22:29:19+00:00",
+     "state": "ok"
+    }
+   ]
   },
   "Lithuania": {
    "site": "transparency.lt",
@@ -161,7 +263,13 @@
    "failed_runs": 0,
    "last_ok": "2026-12-21T22:29:19+00:00",
    "last_post": "2026-12-18",
-   "quiet": false
+   "quiet": false,
+   "history": [
+    {
+     "at": "2026-12-21T22:29:19+00:00",
+     "state": "ok"
+    }
+   ]
   },
   "Malta": {
    "site": "www.daphne.foundation",
@@ -170,7 +278,13 @@
    "failed_runs": 0,
    "last_ok": "2026-12-21T22:29:19+00:00",
    "last_post": "2026-12-07",
-   "quiet": false
+   "quiet": false,
+   "history": [
+    {
+     "at": "2026-12-21T22:29:19+00:00",
+     "state": "ok"
+    }
+   ]
   },
   "Moldova": {
    "site": "www.transparency.md",
@@ -179,7 +293,13 @@
    "failed_runs": 0,
    "last_ok": "2026-12-21T22:29:19+00:00",
    "last_post": "2026-11-29",
-   "quiet": true
+   "quiet": true,
+   "history": [
+    {
+     "at": "2026-12-21T22:29:19+00:00",
+     "state": "ok"
+    }
+   ]
   },
   "Montenegro": {
    "site": "mans.co.me",
@@ -188,7 +308,13 @@
    "failed_runs": 0,
    "last_ok": "2026-12-21T22:29:19+00:00",
    "last_post": "2026-12-16",
-   "quiet": false
+   "quiet": false,
+   "history": [
+    {
+     "at": "2026-12-21T22:29:19+00:00",
+     "state": "ok"
+    }
+   ]
   },
   "Netherlands": {
    "site": "www.transparency.nl",
@@ -197,7 +323,13 @@
    "failed_runs": 0,
    "last_ok": "2026-12-21T22:29:19+00:00",
    "last_post": "2026-12-09",
-   "quiet": false
+   "quiet": false,
+   "history": [
+    {
+     "at": "2026-12-21T22:29:19+00:00",
+     "state": "ok"
+    }
+   ]
   },
   "North Macedonia": {
    "site": "transparency.mk",
@@ -206,7 +338,13 @@
    "failed_runs": 0,
    "last_ok": "2026-12-21T22:29:19+00:00",
    "last_post": "2026-12-16",
-   "quiet": false
+   "quiet": false,
+   "history": [
+    {
+     "at": "2026-12-21T22:29:19+00:00",
+     "state": "ok"
+    }
+   ]
   },
   "Portugal": {
    "site": "transparencia.pt",
@@ -215,7 +353,13 @@
    "failed_runs": 0,
    "last_ok": "2026-12-21T22:29:19+00:00",
    "last_post": "2026-12-08",
-   "quiet": false
+   "quiet": false,
+   "history": [
+    {
+     "at": "2026-12-21T22:29:19+00:00",
+     "state": "ok"
+    }
+   ]
   },
   "Romania": {
    "site": "www.transparency.org.ro",
@@ -224,7 +368,13 @@
    "failed_runs": 0,
    "last_ok": "2026-12-21T22:29:19+00:00",
    "last_post": "2026-12-09",
-   "quiet": false
+   "quiet": false,
+   "history": [
+    {
+     "at": "2026-12-21T22:29:19+00:00",
+     "state": "ok"
+    }
+   ]
   },
   "Serbia": {
    "site": "www.transparentnost.org.rs",
@@ -233,7 +383,13 @@
    "failed_runs": 0,
    "last_ok": "2026-12-21T22:29:19+00:00",
    "last_post": "2026-12-21",
-   "quiet": false
+   "quiet": false,
+   "history": [
+    {
+     "at": "2026-12-21T22:29:19+00:00",
+     "state": "ok"
+    }
+   ]
   },
   "Slovakia": {
    "site": "transparency.sk",
@@ -242,7 +398,13 @@
    "failed_runs": 0,
    "last_ok": "2026-12-21T22:29:19+00:00",
    "last_post": "2026-12-21",
-   "quiet": false
+   "quiet": false,
+   "history": [
+    {
+     "at": "2026-12-21T22:29:19+00:00",
+     "state": "ok"
+    }
+   ]
   },
   "Slovenia": {
    "site": "www.transparency.si",
@@ -251,7 +413,13 @@
    "failed_runs": 0,
    "last_ok": "2026-12-21T22:29:19+00:00",
    "last_post": "2026-12-09",
-   "quiet": false
+   "quiet": false,
+   "history": [
+    {
+     "at": "2026-12-21T22:29:19+00:00",
+     "state": "ok"
+    }
+   ]
   },
   "Spain": {
    "site": "transparencia.org.es",
@@ -260,7 +428,13 @@
    "failed_runs": 0,
    "last_ok": "2026-12-21T22:29:19+00:00",
    "last_post": "2026-12-18",
-   "quiet": false
+   "quiet": false,
+   "history": [
+    {
+     "at": "2026-12-21T22:29:19+00:00",
+     "state": "ok"
+    }
+   ]
   },
   "Sweden": {
    "site": "www.transparency.se",
@@ -269,7 +443,13 @@
    "failed_runs": 0,
    "last_ok": "2026-12-21T22:29:19+00:00",
    "last_post": "2026-12-21",
-   "quiet": false
+   "quiet": false,
+   "history": [
+    {
+     "at": "2026-12-21T22:29:19+00:00",
+     "state": "ok"
+    }
+   ]
   },
   "Türkiye": {
    "site": "seffaflik.org",
@@ -280,7 +460,13 @@
    "failed_runs": 1,
    "last_ok": null,
    "last_post": null,
-   "quiet": false
+   "quiet": false,
+   "history": [
+    {
+     "at": "2026-12-21T22:29:19+00:00",
+     "state": "failed"
+    }
+   ]
   }
  }
 }

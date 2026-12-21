@@ -2,7 +2,8 @@ name: Daily update
 
 on:
   schedule:
-    - cron: "30 5 * * *"   # every day at 05:30 UTC
+    - cron: "30 5 * * *"    # morning, 05:30 UTC
+    - cron: "30 16 * * *"   # late afternoon, 16:30 UTC
   workflow_dispatch:
     inputs:
       days:
@@ -32,7 +33,7 @@ jobs:
       - name: Scrape chapter websites
         env:
           DAYS: ${{ inputs.days || '14' }}
-        run: python scraper/ti_scraper.py --days "$DAYS"
+        run: python scraper/ti_scraper.py --days "$DAYS" --skip-known
 
       - name: Build the feed
         run: python scraper/build_site.py
@@ -43,9 +44,9 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add docs/
+          git add docs/ data/seen_pages.json
           git diff --cached --quiet && exit 0
-          git commit -m "Daily update $(date -u +%F)"
+          git commit -m "Feed update $(date -u +'%F %H:%M')"
           git pull --rebase
           git push
           gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds" --silent

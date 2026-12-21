@@ -19,6 +19,8 @@ import feedparser, requests, trafilatura
 from bs4 import BeautifulSoup
 from dateutil import parser as dparser
 
+from textrules import classify, clean_excerpt, clean_title, strip_shortcodes
+
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "data"
 UA = {
@@ -86,7 +88,7 @@ def html_to_text(h):
     s = BeautifulSoup(h, "lxml")
     for t in s(["script", "style", "noscript"]):
         t.decompose()
-    txt = s.get_text("\n")
+    txt = strip_shortcodes(s.get_text("\n"))
     return re.sub(r"\n\s*\n+", "\n\n", re.sub(r"[ \t\xa0]+", " ", txt)).strip()
 
 def attachments(h, base):
@@ -100,36 +102,13 @@ def attachments(h, base):
             out.append(href)
     return sorted(set(out))
 
-TYPE_RULES = [
-    ("press_release", r"press|pressemitteil|comunicat|priopćen|priopcen|pressiteade|tiedote|saopšten|saopsten|basın|basin|komunikat|soobshch|pranešim|persbericht|pressmeddel|δελτ|соопшт|прессрел|priop"),
-    ("publication",   r"publi|report|rapport|bericht|izvješ|izvjes|raport|study|studie|analiz|research|valjaanne|issue|radovi|policy-brief|izvešt"),
-    ("event",         r"event|veranstalt|evento|događ|dogadj|webinar|conference|konferen|seminar|workshop|delavnic|ünnep|forum|invitation|inbjudan|kutsu|üritus"),
-    ("opinion",       r"blog|opinion|comment|kommentar|kolumn|column|op-ed|interview|gastbeitrag|vélemény|stav"),
-    ("media",         r"podcast|video|galer|photo|media-coverage|u-medijima|in-the-media|medijima|presseschau"),
-    ("campaign",      r"campaign|kampagne|kampanj|petition|peticij|donat|spend|giving"),
-]
-
-# Job adverts are hidden from the feed, so a wrong match loses a real post. Match whole words only
-# ("intern" once hid every "Transparency International" headline): plain words count in the site's own
-# section names, titles need an unambiguous phrase ("the regulator must do its job" is news).
-JOB_SECTION = re.compile(r"\b(jobs?|careers?|vacanc(y|ies)|vacatures?|karriere|stellen(angebote?|ausschreibung(en)?)|internships?|lavora-con-noi|zaposlitev|zapošljavanje|zaposljavanje|állás(ok)?|praktikplats(er)?)\b")
-JOB_TITLE = re.compile(r"\b(job (offer|opening|opportunity|vacancy|advert)s?|vacancy (notice|announcement)|(we are|we're|is|now) hiring|call for interns|internship (offer|opportunity|position|programme|program)s?|stellen(angebot|ausschreibung)|wir suchen dich|vacature|offre d.emploi|offre de stage|oferta de empleo|álláshirdetés|állásajánlat|iş ilanı|konkurs za posao|natječaj za radno mjesto|oglas za posao)\b")
-
-def classify(source, categories, path, title):
-    title = (title or "").lower()
-    sections = " ".join([source or "", categories or "", path.rstrip("/").rsplit("/", 1)[0]]).lower()
-    if JOB_SECTION.search(sections) or JOB_TITLE.search(title):
-        return "job"
-    blob = " ".join(p for p in (source, categories, path, title) if p).lower()
-    for name, rx in TYPE_RULES:
-        if re.search(rx, blob):
-            return name
-    return "news"
-
 # ---------------------------------------------------------------- fetching
 
 class Site:
-    def __init__(self, country, cfg, meta, since):
+    def __init__(self, country, cfg, meta, since, archived=frozenset(), seen=None):
+        self.archived = archived      # post ids already in the feed
+        self.seen = seen or {}        # post id -> {"d": date found on the page, "at": day it was read}
+        self.read = {}                # pages read on this run, to add to `seen`
         self.country, self.cfg, self.meta, self.since = country, cfg, meta, since
         self.base = cfg["base"].rstrip("/")
         self.timeout = cfg.get("timeout", 45)
@@ -161,6 +140,9 @@ class Site:
                 r = self.s.get(url, timeout=self.timeout, **kw)
                 self.unanswered = 0
                 time.sleep(0.4)  # be polite
+                if (r.status_code >= 500 or r.status_code == 429) and attempt == 0 and not self.ignore_status:
+                    time.sleep(5)    # often a passing hiccup: try once more
+                    continue
                 if r.status_code >= 400 and not self.ignore_status:
                     self.log.append(f"HTTP {r.status_code} {url}")
                     self.last_err = f"HTTP {r.status_code}"
@@ -312,9 +294,22 @@ class Site:
         self.log.append(f"listing: {len(links)} links")
 
     # --- full article fetch / enrichment
+    def needs_page(self, it):
+        return bool(it.get("needs_date") or len(html_to_text(it.get("content_html", ""))) < 400)
+
+    def already_read(self, pid):
+        """'dated' or 'undated' when opening the page again would tell us nothing new."""
+        if pid in self.archived:
+            return "dated"
+        s = self.seen.get(pid)
+        if s and s["d"]:
+            return "dated" if to_dt(s["d"]) < self.since else None
+        if s and to_dt(s["at"]) > datetime.now(timezone.utc) - timedelta(days=7):   # try undated pages again weekly
+            return "undated"
+        return None
+
     def enrich(self, it):
-        need_page = it.get("needs_date") or len(html_to_text(it.get("content_html", ""))) < 400
-        if not need_page:
+        if not self.needs_page(it):
             return it
         r = self.get(it["url"])
         if r is None:
@@ -335,14 +330,19 @@ class Site:
             it["published_at"] = d or page_date(html)
         if not it.get("title"):
             s = BeautifulSoup(html, "lxml")
-            h1 = next((h.get_text(" ", strip=True) for h in s.find_all("h1") if len(h.get_text(strip=True)) > 12), None)
-            og = (s.find("meta", property="og:title") or {}).get("content")
-            it["title"] = h1 or og or doc.get("title")
+            org = self.meta.get("organisation", "")
+            flat = lambda t: re.sub(r"\W+", "", (t or "").lower())
+            h1s = [t for t in (h.get_text(" ", strip=True) for h in s.find_all("h1")) if len(t) > 12]
+            og = clean_title((s.find("meta", property="og:title") or {}).get("content"), org)
+            page = flat(s.title.get_text() if s.title else "")
+            # a page can have several h1s ("You may also like…"): trust the one the browser tab also shows
+            it["title"] = (next((h for h in h1s if flat(h) in page), None) or (og if len(og) > 12 and flat(og) in page else None)
+                           or next(iter(h1s), None) or og or doc.get("title"))
         it["author"] = it.get("author") or doc.get("author")
         it["image_url"] = doc.get("image")
         if not it.get("categories"):
             it["categories"] = [c for c in (doc.get("categories") or []) + (doc.get("tags") or []) if c]
-        if len(main_html) > len(it.get("content_html") or ""):
+        if len(html_to_text(main_html)) > len(html_to_text(it.get("content_html"))):
             it["content_html"] = main_html
         it["page_attachments"] = attachments(html, it["url"])
         m = re.search(r'<html[^>]*\blang="([a-zA-Z-]+)"', html)
@@ -360,10 +360,19 @@ class Site:
         if "rss" in m: self.rss(m["rss"])
         if "sitemap" in m: self.sitemap(m["sitemap"])
         if "listing" in m: self.listing(m["listing"])
-        out, pages, unopened, undated = [], 0, 0, 0
+        out, pages, unopened, undated, skipped = [], 0, 0, 0, 0
         for key, it in self.items.items():
+            pid = hashlib.sha1(key.encode()).hexdigest()[:16]
+            opens_page = self.needs_page(it)
+            if opens_page and (known := self.already_read(pid)):
+                pages += bool(it.get("needs_date"))
+                undated += bool(it.get("needs_date")) and known == "undated"
+                skipped += 1
+                continue
             it = self.enrich(it)
             d = it.get("published_at")
+            if opens_page and not it.get("page_failed"):
+                self.read[pid] = {"d": d.date().isoformat() if d else None, "at": datetime.now(timezone.utc).date().isoformat()}
             if it.get("needs_date"):
                 pages += 1
                 unopened += bool(it.get("page_failed"))
@@ -375,23 +384,24 @@ class Site:
                 continue
             text = html_to_text(it.get("content_html", ""))
             path = urlparse(it["url"]).path
+            title = clean_title(html_to_text(it.get("title")), self.meta.get("organisation", ""))
             out.append({
-                "id": hashlib.sha1(key.encode()).hexdigest()[:16],
+                "id": pid,
                 "country": self.country,
                 "organisation": self.meta.get("organisation", ""),
                 "region_group": self.meta.get("group", ""),
                 "site": urlparse(self.base).netloc,
                 "url": it["url"],
-                "title": (it.get("title") or "").strip(),
+                "title": title,
                 "published_at": d.isoformat(),
                 "updated_at": it["updated_at"].isoformat() if it.get("updated_at") else None,
                 "language": it.get("lang") or self.lang,
                 "post_type": classify(it.get("source_type") if it.get("source_type") not in ("posts", "feed") else "",
-                                      " ".join(it.get("categories") or []), path, it.get("title")),
+                                      it.get("categories"), path, title, text),
                 "source_type": it.get("source_type"),
                 "categories": sorted(set(it.get("categories") or [])),
                 "author": it.get("author") or None,
-                "excerpt": (it.get("excerpt") or text[:400]).strip(),
+                "excerpt": clean_excerpt(it.get("excerpt"), title) or clean_excerpt(text[:1000], title)[:600],
                 "content_text": text,
                 "content_html": it.get("content_html") or "",
                 "word_count": len(text.split()),
@@ -402,6 +412,8 @@ class Site:
                 "content_hash": hashlib.sha1(text.encode()).hexdigest()[:16],
                 "summary_en": None, "title_en": None, "topics": None,
             })
+        if skipped:
+            self.log.append(f"{skipped} pages already read")
         if unopened >= 3 and unopened * 2 >= pages:
             self.problem(f"{unopened} of {pages} post pages could not be opened")
         if pages >= 3 and undated == pages:
@@ -459,13 +471,18 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--days", type=int, default=14)
     ap.add_argument("--only", default="")
+    ap.add_argument("--skip-known", action="store_true", help="don't open pages that earlier runs have already read (used by the scheduled job)")
     a = ap.parse_args()
     since = datetime.now(timezone.utc) - timedelta(days=a.days)
     cfg = json.load(open(ROOT / "scraper" / "sites.json", encoding="utf-8"))["sites"]
     meta = {r["country"]: r for r in csv.DictReader(open(ROOT / "ti_chapters_eu_candidates.csv", encoding="utf-8"))}
     meta = {k: {"organisation": v["organisation"], "group": v["group"]} for k, v in meta.items()}
     only = {x.strip() for x in a.only.split(",") if x.strip()}
-    sites = [Site(c, s, meta.get(c, {}), since) for c, s in cfg.items() if not only or c in only]
+    seen_file, archive = DATA / "seen_pages.json", ROOT / "docs" / "posts.json"
+    seen = json.loads(seen_file.read_text(encoding="utf-8")) if seen_file.exists() else {}
+    archived = frozenset(p["id"] for p in json.loads(archive.read_text(encoding="utf-8"))) if archive.exists() else frozenset()
+    known = (archived, seen) if a.skip_known else ()
+    sites = [Site(c, s, meta.get(c, {}), since, *known) for c, s in cfg.items() if not only or c in only]
     rows, report = [], []
     with cf.ThreadPoolExecutor(8) as ex:
         futs = {ex.submit(s.run): s for s in sites}
@@ -482,7 +499,12 @@ def main():
             print(f"{s.country:24} {len(got):3} posts   {s.state():8}" + " | ".join(s.problems + [""]) + " | ".join(l for l in s.log if not l.startswith('no date'))[:220], flush=True)
     total = save(rows)
     DATA.mkdir(exist_ok=True)
-    run = {"run_at": datetime.now(timezone.utc).isoformat(timespec="seconds"), "sites": sorted(report, key=lambda r: r["country"])}
+    for s in sites:
+        seen.update(s.read)
+    oldest = (datetime.now(timezone.utc) - timedelta(days=180)).date().isoformat()
+    lines = [f"{json.dumps(k)}: {json.dumps(v)}" for k, v in sorted(seen.items()) if v["at"] > oldest]
+    seen_file.write_text("{\n" + ",\n".join(lines) + "\n}\n", encoding="utf-8")
+    run = {"only": sorted(only), "run_at": datetime.now(timezone.utc).isoformat(timespec="seconds"), "sites": sorted(report, key=lambda r: r["country"])}
     (DATA / "last_run_report.json").write_text(json.dumps(run, ensure_ascii=False, indent=1), encoding="utf-8")
     print(f"\n{len(rows)} posts this run since {since.date()}; {total} in database -> {DATA}")
 

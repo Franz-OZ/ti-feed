@@ -3,7 +3,7 @@
 
 Runs after the feed is published, so a failure here never holds back new posts.
 One bad run is often a passing hiccup: a site is reported on its second bad run
-in a row and then on every seventh, or at once when half of all sites are down.
+in a row and then on every fourteenth (weekly, at two runs a day), or at once when half of all sites are down.
 """
 import json, os, sys
 from pathlib import Path
@@ -19,7 +19,7 @@ if os.environ.get("GITHUB_STEP_SUMMARY"):
     with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as f:
         f.write("## Chapter websites\n\n" + text + "\n")
 
-report = [c for c, s in bad.items() if s["failed_runs"] == 2 or s["failed_runs"] % 7 == 0]
+report = [c for c, s in bad.items() if s["failed_runs"] == 2 or s["failed_runs"] % 14 == 0]
 if not sites or len(bad) * 2 >= len(sites):
     report = list(bad) or ["all sites"]
 if report:
