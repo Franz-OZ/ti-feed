@@ -1,0 +1,291 @@
+{
+  "_doc": "One entry per site. 'methods' are tried in order and their results merged. wp = WordPress REST API (types: list of rest_base, or 'auto'); rss = feed URLs; sitemap = sitemap URLs (uses <lastmod>); listing = HTML news index pages + regex for article links. 'ignore_status' parses the body even on HTTP errors (Serbia).",
+  "sites": {
+    "Austria": {
+      "base": "https://ti-austria.at",
+      "methods": {
+        "wp": "auto"
+      }
+    },
+    "Belgium": {
+      "base": "https://transparencybelgium.be",
+      "methods": {
+        "wp": "auto"
+      }
+    },
+    "Bulgaria": {
+      "base": "https://transparency.bg",
+      "methods": {
+        "rss": [
+          "https://transparency.bg/feed/"
+        ]
+      }
+    },
+    "Croatia": {
+      "base": "https://transparency.hr",
+      "methods": {
+        "wp": [
+          "novosti",
+          "tkosmo",
+          "priopcenja",
+          "radovi",
+          "antikorupcija",
+          "javnost"
+        ]
+      }
+    },
+    "Czechia": {
+      "base": "https://www.transparency.cz",
+      "methods": {
+        "wp": "auto"
+      }
+    },
+    "Denmark": {
+      "base": "https://transparency.dk",
+      "methods": {
+        "wp": "auto"
+      }
+    },
+    "Estonia": {
+      "base": "https://transparency.ee",
+      "methods": {
+        "listing": {
+          "urls": [
+            "https://transparency.ee/uudised",
+            "https://transparency.ee/"
+          ],
+          "pattern": "^https://transparency\\.ee/(uudised/[^/?#]+|pressiteade[^/?#]*|[a-z0-9-]{25,})$"
+        }
+      }
+    },
+    "France": {
+      "base": "https://transparency-france.org",
+      "methods": {
+        "wp": "auto"
+      }
+    },
+    "Germany": {
+      "base": "https://www.transparency.de",
+      "methods": {
+        "listing": {
+          "urls": [
+            "https://www.transparency.de/aktuelles/beitraege",
+            "https://www.transparency.de/aktuelles/pressemitteilungen",
+            "https://www.transparency.de/"
+          ],
+          "pattern": "^https://www\\.transparency\\.de/aktuelles/detail/article/[^/?#]+$"
+        }
+      }
+    },
+    "Greece": {
+      "base": "https://transparency.gr",
+      "methods": {
+        "wp": "auto"
+      }
+    },
+    "Hungary": {
+      "base": "https://transparency.hu",
+      "methods": {
+        "listing": {
+          "urls": [
+            "https://transparency.hu/hirek/",
+            "https://transparency.hu/"
+          ],
+          "pattern": "^https://transparency\\.hu/hirek/[^/?#]+/?$"
+        }
+      }
+    },
+    "Ireland": {
+      "base": "https://transparency.ie",
+      "methods": {
+        "rss": [
+          "https://transparency.ie/rss.xml"
+        ],
+        "sitemap": [
+          "https://transparency.ie/sitemap.xml"
+        ]
+      }
+    },
+    "Italy": {
+      "base": "https://www.transparency.it",
+      "methods": {
+        "listing": {
+          "urls": [
+            "https://www.transparency.it/informati/news",
+            "https://www.transparency.it/informati/blog",
+            "https://www.transparency.it/informati/comunicati-stampa"
+          ],
+          "pattern": "^https://www\\.transparency\\.it/informati/(news|blog|comunicati-stampa)/[^/?#]+$"
+        }
+      }
+    },
+    "Latvia": {
+      "base": "https://delna.lv",
+      "methods": {
+        "listing": {
+          "urls": [
+            "https://delna.lv/lv/jaunumi/",
+            "https://delna.lv/lv/"
+          ],
+          "pattern": "^https://delna\\.lv/(lv|en)/20\\d\\d/\\d\\d/\\d\\d/[^/?#]+/?$"
+        }
+      }
+    },
+    "Lithuania": {
+      "base": "https://transparency.lt",
+      "methods": {
+        "wp": "auto"
+      }
+    },
+    "Malta": {
+      "base": "https://www.daphne.foundation",
+      "methods": {
+        "rss": [
+          "https://www.daphne.foundation/feed.xml"
+        ]
+      }
+    },
+    "Netherlands": {
+      "base": "https://www.transparency.nl",
+      "methods": {
+        "wp": "auto"
+      }
+    },
+    "Portugal": {
+      "base": "https://transparencia.pt",
+      "methods": {
+        "rss": [
+          "https://transparencia.pt/feed/",
+          "https://transparencia.pt/rss.xml"
+        ]
+      }
+    },
+    "Romania": {
+      "base": "https://www.transparency.org.ro",
+      "methods": {
+        "listing": {
+          "urls": [
+            "https://www.transparency.org.ro/ro",
+            "https://www.transparency.org.ro/ro/tiropage/evenimente-si-comunicate-de-presa"
+          ],
+          "pattern": "^https://www\\.transparency\\.org\\.ro/ro/(tironews|content)/[^/?#]+$"
+        }
+      },
+      "timeout": 90
+    },
+    "Slovakia": {
+      "base": "https://transparency.sk",
+      "methods": {
+        "wp": "auto"
+      }
+    },
+    "Slovenia": {
+      "base": "https://www.transparency.si",
+      "methods": {
+        "rss": [
+          "https://www.transparency.si/feed/"
+        ],
+        "listing": {
+          "urls": [
+            "https://www.transparency.si/novice/"
+          ],
+          "pattern": "^https://www\\.transparency\\.si/novica/[^/?#]+/?$"
+        }
+      }
+    },
+    "Spain": {
+      "base": "https://transparencia.org.es",
+      "methods": {
+        "wp": "auto"
+      }
+    },
+    "Sweden": {
+      "base": "https://www.transparency.se",
+      "methods": {
+        "listing": {
+          "urls": [
+            "https://www.transparency.se/",
+            "https://www.transparency.se/nyheter"
+          ],
+          "pattern": "^https://www\\.transparency\\.se/nyheter/[^/?#]+$"
+        }
+      }
+    },
+    "Bosnia and Herzegovina": {
+      "base": "https://ti-bih.org",
+      "methods": {
+        "wp": "auto"
+      }
+    },
+    "Kosovo": {
+      "base": "https://kdi-kosova.org",
+      "methods": {
+        "wp": [
+          "posts",
+          "publications",
+          "reports",
+          "podcasts",
+          "campaigns"
+        ]
+      }
+    },
+    "Montenegro": {
+      "base": "https://mans.co.me",
+      "methods": {
+        "wp": "auto"
+      }
+    },
+    "North Macedonia": {
+      "base": "https://transparency.mk",
+      "methods": {
+        "wp": "auto"
+      }
+    },
+    "Serbia": {
+      "base": "https://www.transparentnost.org.rs",
+      "methods": {
+        "listing": {
+          "urls": [
+            "https://www.transparentnost.org.rs/sr/",
+            "https://www.transparentnost.org.rs/sr/aktivnosti-2/naslovna",
+            "https://www.transparentnost.org.rs/sr/aktivnosti-2/pod-lupom",
+            "https://www.transparentnost.org.rs/sr/aktivnosti-2/saoptenja",
+            "https://www.transparentnost.org.rs/sr/aktivnosti-2/konferencije",
+            "https://www.transparentnost.org.rs/sr/aktivnosti-2/obavetenja"
+          ],
+          "pattern": "^https?://www\\.transparentnost\\.org\\.rs/(index\\.php/)?sr/aktivnosti-2/[a-z-]+/\\d+-[^/?#]+$",
+          "max_links": 150
+        }
+      },
+      "ignore_status": true,
+      "prefer_page_date": true
+    },
+    "Georgia": {
+      "base": "https://transparency.ge",
+      "methods": {
+        "listing": {
+          "urls": [
+            "https://transparency.ge/en/blog",
+            "https://transparency.ge/en/press-release",
+            "https://transparency.ge/en/statements",
+            "https://transparency.ge/en/reports",
+            "https://transparency.ge/en"
+          ],
+          "pattern": "^https://transparency\\.ge/en/post/[^/?#]+$"
+        }
+      }
+    },
+    "Moldova": {
+      "base": "https://www.transparency.md",
+      "methods": {
+        "wp": "auto"
+      }
+    },
+    "Türkiye": {
+      "base": "https://seffaflik.org",
+      "methods": {
+        "wp": "auto"
+      }
+    }
+  }
+}

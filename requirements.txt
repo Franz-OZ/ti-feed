@@ -1,0 +1,7 @@
+requests
+beautifulsoup4
+lxml
+feedparser
+trafilatura
+python-dateutil
+anthropic>=2.23

@@ -1,0 +1,10 @@
+.venv/
+__pycache__/
+.claude/
+.DS_Store
+# full article text stays local, never in the public repo
+data/*.db
+data/*.jsonl
+data/*.csv
+data/last_run_report.json
+feed/
