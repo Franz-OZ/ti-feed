@@ -85,6 +85,11 @@ def fetch_texts(posts):
             r = site.get(p["url"])
             if r is not None:
                 got[p["id"]] = strip_shortcodes(trafilatura.extract(r.text, url=p["url"], include_comments=False) or "")
+                if not got[p["id"]]:
+                    title = re.search(r"<title[^>]*>(.*?)</title>", r.text, re.S | re.I)
+                    site.log.append(f"no text (HTTP {r.status_code}, {len(r.text)} characters, page title: {title.group(1).strip()[:80] if title else 'none'}) {p['url']}")
+        for line in site.log:
+            print(f"  {country}: {line}", flush=True)
         return got
 
     with cf.ThreadPoolExecutor(8) as ex:
@@ -141,6 +146,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--max", type=int, default=40, help="most posts to pay for in one run")
     ap.add_argument("--sample", type=int, default=0, help="only show results for this many posts; saves nothing")
+    ap.add_argument("--check-pages", action="store_true", help="only test whether the articles can be read; free")
     a = ap.parse_args()
     posts = json.loads(POSTS.read_text(encoding="utf-8"))      # newest first
     store = load_store()
@@ -152,6 +158,10 @@ def main():
         if store["error"]:
             store["error"] = None; save_store(store)
         print("nothing to summarise"); return
+    if a.check_pages:
+        got = fetch_texts([p for p in todo if not p["is_calendar"]])
+        print(f"{sum(bool(t) for t in got.values())} of {len(todo)} articles could be read")
+        return
     if not os.environ.get("ANTHROPIC_API_KEY"):
         print("::error::ANTHROPIC_API_KEY is not set")
         if not a.sample:

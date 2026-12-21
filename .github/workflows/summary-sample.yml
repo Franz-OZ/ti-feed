@@ -7,6 +7,10 @@ on:
       posts:
         description: "How many posts to try"
         default: "10"
+      check:
+        description: "Only check that the articles can be read (free)"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -26,4 +30,4 @@ jobs:
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           POSTS: ${{ inputs.posts }}
-        run: python scraper/summarise.py --sample "$POSTS"
+        run: python -W ignore scraper/summarise.py --sample "$POSTS" ${{ inputs.check && '--check-pages' || '' }}
