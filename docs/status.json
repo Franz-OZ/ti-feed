@@ -1,0 +1,286 @@
+{
+ "run_at": "2026-12-21T22:29:19+00:00",
+ "sites": {
+  "Austria": {
+   "site": "ti-austria.at",
+   "state": "ok",
+   "problems": [],
+   "failed_runs": 0,
+   "last_ok": "2026-12-21T22:29:19+00:00",
+   "last_post": "2026-12-16",
+   "quiet": false
+  },
+  "Belgium": {
+   "site": "transparencybelgium.be",
+   "state": "ok",
+   "problems": [],
+   "failed_runs": 0,
+   "last_ok": "2026-12-21T22:29:19+00:00",
+   "last_post": "2026-12-21",
+   "quiet": false
+  },
+  "Bosnia and Herzegovina": {
+   "site": "ti-bih.org",
+   "state": "ok",
+   "problems": [],
+   "failed_runs": 0,
+   "last_ok": "2026-12-21T22:29:19+00:00",
+   "last_post": "2026-12-16",
+   "quiet": false
+  },
+  "Bulgaria": {
+   "site": "transparency.bg",
+   "state": "ok",
+   "problems": [],
+   "failed_runs": 0,
+   "last_ok": "2026-12-21T22:29:19+00:00",
+   "last_post": "2026-12-11",
+   "quiet": false
+  },
+  "Croatia": {
+   "site": "transparency.hr",
+   "state": "ok",
+   "problems": [],
+   "failed_runs": 0,
+   "last_ok": "2026-12-21T22:29:19+00:00",
+   "last_post": null,
+   "quiet": false
+  },
+  "Czechia": {
+   "site": "www.transparency.cz",
+   "state": "ok",
+   "problems": [],
+   "failed_runs": 0,
+   "last_ok": "2026-12-21T22:29:19+00:00",
+   "last_post": "2026-12-15",
+   "quiet": false
+  },
+  "Denmark": {
+   "site": "transparency.dk",
+   "state": "ok",
+   "problems": [],
+   "failed_runs": 0,
+   "last_ok": "2026-12-21T22:29:19+00:00",
+   "last_post": "2026-12-15",
+   "quiet": false
+  },
+  "Estonia": {
+   "site": "transparency.ee",
+   "state": "ok",
+   "problems": [],
+   "failed_runs": 0,
+   "last_ok": "2026-12-21T22:29:19+00:00",
+   "last_post": null,
+   "quiet": false
+  },
+  "France": {
+   "site": "transparency-france.org",
+   "state": "ok",
+   "problems": [],
+   "failed_runs": 0,
+   "last_ok": "2026-12-21T22:29:19+00:00",
+   "last_post": "2026-12-04",
+   "quiet": false
+  },
+  "Georgia": {
+   "site": "transparency.ge",
+   "state": "ok",
+   "problems": [],
+   "failed_runs": 0,
+   "last_ok": "2026-12-21T22:29:19+00:00",
+   "last_post": "2026-12-10",
+   "quiet": false
+  },
+  "Germany": {
+   "site": "www.transparency.de",
+   "state": "ok",
+   "problems": [],
+   "failed_runs": 0,
+   "last_ok": "2026-12-21T22:29:19+00:00",
+   "last_post": "2026-12-16",
+   "quiet": false
+  },
+  "Greece": {
+   "site": "transparency.gr",
+   "state": "ok",
+   "problems": [],
+   "failed_runs": 0,
+   "last_ok": "2026-12-21T22:29:19+00:00",
+   "last_post": "2026-12-21",
+   "quiet": false
+  },
+  "Hungary": {
+   "site": "transparency.hu",
+   "state": "ok",
+   "problems": [],
+   "failed_runs": 0,
+   "last_ok": "2026-12-21T22:29:19+00:00",
+   "last_post": "2026-12-18",
+   "quiet": false
+  },
+  "Ireland": {
+   "site": "transparency.ie",
+   "state": "ok",
+   "problems": [],
+   "failed_runs": 0,
+   "last_ok": "2026-12-21T22:29:19+00:00",
+   "last_post": "2026-12-09",
+   "quiet": false
+  },
+  "Italy": {
+   "site": "www.transparency.it",
+   "state": "ok",
+   "problems": [],
+   "failed_runs": 0,
+   "last_ok": "2026-12-21T22:29:19+00:00",
+   "last_post": "2026-12-18",
+   "quiet": false
+  },
+  "Kosovo": {
+   "site": "kdi-kosova.org",
+   "state": "ok",
+   "problems": [],
+   "failed_runs": 0,
+   "last_ok": "2026-12-21T22:29:19+00:00",
+   "last_post": "2026-12-11",
+   "quiet": false
+  },
+  "Latvia": {
+   "site": "delna.lv",
+   "state": "ok",
+   "problems": [],
+   "failed_runs": 0,
+   "last_ok": "2026-12-21T22:29:19+00:00",
+   "last_post": "2026-12-19",
+   "quiet": false
+  },
+  "Lithuania": {
+   "site": "transparency.lt",
+   "state": "ok",
+   "problems": [],
+   "failed_runs": 0,
+   "last_ok": "2026-12-21T22:29:19+00:00",
+   "last_post": "2026-12-18",
+   "quiet": false
+  },
+  "Malta": {
+   "site": "www.daphne.foundation",
+   "state": "ok",
+   "problems": [],
+   "failed_runs": 0,
+   "last_ok": "2026-12-21T22:29:19+00:00",
+   "last_post": "2026-12-07",
+   "quiet": false
+  },
+  "Moldova": {
+   "site": "www.transparency.md",
+   "state": "ok",
+   "problems": [],
+   "failed_runs": 0,
+   "last_ok": "2026-12-21T22:29:19+00:00",
+   "last_post": "2026-11-29",
+   "quiet": true
+  },
+  "Montenegro": {
+   "site": "mans.co.me",
+   "state": "ok",
+   "problems": [],
+   "failed_runs": 0,
+   "last_ok": "2026-12-21T22:29:19+00:00",
+   "last_post": "2026-12-16",
+   "quiet": false
+  },
+  "Netherlands": {
+   "site": "www.transparency.nl",
+   "state": "ok",
+   "problems": [],
+   "failed_runs": 0,
+   "last_ok": "2026-12-21T22:29:19+00:00",
+   "last_post": "2026-12-09",
+   "quiet": false
+  },
+  "North Macedonia": {
+   "site": "transparency.mk",
+   "state": "ok",
+   "problems": [],
+   "failed_runs": 0,
+   "last_ok": "2026-12-21T22:29:19+00:00",
+   "last_post": "2026-12-16",
+   "quiet": false
+  },
+  "Portugal": {
+   "site": "transparencia.pt",
+   "state": "ok",
+   "problems": [],
+   "failed_runs": 0,
+   "last_ok": "2026-12-21T22:29:19+00:00",
+   "last_post": "2026-12-08",
+   "quiet": false
+  },
+  "Romania": {
+   "site": "www.transparency.org.ro",
+   "state": "ok",
+   "problems": [],
+   "failed_runs": 0,
+   "last_ok": "2026-12-21T22:29:19+00:00",
+   "last_post": "2026-12-09",
+   "quiet": false
+  },
+  "Serbia": {
+   "site": "www.transparentnost.org.rs",
+   "state": "ok",
+   "problems": [],
+   "failed_runs": 0,
+   "last_ok": "2026-12-21T22:29:19+00:00",
+   "last_post": "2026-12-21",
+   "quiet": false
+  },
+  "Slovakia": {
+   "site": "transparency.sk",
+   "state": "ok",
+   "problems": [],
+   "failed_runs": 0,
+   "last_ok": "2026-12-21T22:29:19+00:00",
+   "last_post": "2026-12-21",
+   "quiet": false
+  },
+  "Slovenia": {
+   "site": "www.transparency.si",
+   "state": "ok",
+   "problems": [],
+   "failed_runs": 0,
+   "last_ok": "2026-12-21T22:29:19+00:00",
+   "last_post": "2026-12-09",
+   "quiet": false
+  },
+  "Spain": {
+   "site": "transparencia.org.es",
+   "state": "ok",
+   "problems": [],
+   "failed_runs": 0,
+   "last_ok": "2026-12-21T22:29:19+00:00",
+   "last_post": "2026-12-18",
+   "quiet": false
+  },
+  "Sweden": {
+   "site": "www.transparency.se",
+   "state": "ok",
+   "problems": [],
+   "failed_runs": 0,
+   "last_ok": "2026-12-21T22:29:19+00:00",
+   "last_post": "2026-12-21",
+   "quiet": false
+  },
+  "Türkiye": {
+   "site": "seffaflik.org",
+   "state": "failed",
+   "problems": [
+    "section 'posts' unavailable (HTTP 500)"
+   ],
+   "failed_runs": 1,
+   "last_ok": null,
+   "last_post": null,
+   "quiet": false
+  }
+ }
+}
