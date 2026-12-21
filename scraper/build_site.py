@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Turn the scraped posts into the public feed (site/posts.json).
+"""Turn the scraped posts into the public feed (docs/posts.json).
 
 - Reads full posts from data/ti_posts.db (written by ti_scraper.py).
 - Keeps an accumulating public state in site/posts.json: titles, short excerpts
@@ -13,7 +13,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 DB = ROOT / "data" / "ti_posts.db"
-OUT = ROOT / "site" / "posts.json"
+OUT = ROOT / "docs" / "posts.json"
 EXCERPT_CHARS = 320
 DROPPED = {"Finland", "Luxembourg", "Poland", "Ukraine"}
 
