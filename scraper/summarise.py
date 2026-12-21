@@ -27,6 +27,7 @@ MODEL = "claude-haiku-5-5"
 PRICE_IN, PRICE_OUT = 0.10, 0.50      # US dollars per million tokens (prompts under 100,000 tokens)
 MAX_CHARS = 24_000                    # longest part of an article that is sent
 MAX_TRIES = 3                         # give up on a post after this many failed answers
+MAX_UNREAD = 6                        # after this many runs without the article, translate the title only
 
 SYSTEM = """You write the English entries for a public feed that collects posts from the national chapters of Transparency International (TI), the anti-corruption organisation. Readers mostly can't read the original language. They use your title and summary to understand what a chapter has published and to decide whether to open the original.
 
@@ -56,12 +57,12 @@ class Stop(Exception):
 
 
 def load_store():
-    return json.loads(STORE.read_text(encoding="utf-8")) if STORE.exists() else {"posts": {}, "failed": {}, "error": None}
+    return json.loads(STORE.read_text(encoding="utf-8")) if STORE.exists() else {"posts": {}, "failed": {}, "unread": {}, "error": None}
 
 
 def save_store(store):
     body = lambda d: "{\n" + ",\n".join(f"  {json.dumps(k)}: {json.dumps(v, ensure_ascii=False)}" for k, v in sorted(d.items())) + "\n }" if d else "{}"
-    STORE.write_text(f'{{\n "error": {json.dumps(store["error"], ensure_ascii=False)},\n "failed": {body(store["failed"])},\n "posts": {body(store["posts"])}\n}}\n', encoding="utf-8")
+    STORE.write_text(f'{{\n "error": {json.dumps(store["error"], ensure_ascii=False)},\n "failed": {body(store["failed"])},\n "unread": {body(store.get("unread", {}))},\n "posts": {body(store["posts"])}\n}}\n', encoding="utf-8")
 
 
 def texts_from_scrape():
@@ -69,6 +70,12 @@ def texts_from_scrape():
     if not DB.exists():
         return {}
     return dict(sqlite3.connect(DB).execute("SELECT id, content_text FROM posts"))
+
+
+def complete(post, text):
+    """False for an empty page or a block notice: far shorter than the article the scraper saw."""
+    words = len((text or "").split())
+    return words > 0 and words >= 0.3 * post["word_count"]
 
 
 def fetch_texts(posts):
@@ -85,9 +92,9 @@ def fetch_texts(posts):
             r = site.get(p["url"])
             if r is not None:
                 got[p["id"]] = strip_shortcodes(trafilatura.extract(r.text, url=p["url"], include_comments=False) or "")
-                if not got[p["id"]]:
+                if not complete(p, got[p["id"]]):
                     title = re.search(r"<title[^>]*>(.*?)</title>", r.text, re.S | re.I)
-                    site.log.append(f"no text (HTTP {r.status_code}, {len(r.text)} characters, page title: {title.group(1).strip()[:80] if title else 'none'}) {p['url']}")
+                    site.log.append(f"no article on the page (HTTP {r.status_code}, {len(r.text)} characters, page title: {title.group(1).strip()[:80] if title else 'none'}) {p['url']}")
         for line in site.log:
             print(f"  {country}: {line}", flush=True)
         return got
@@ -160,7 +167,7 @@ def main():
         print("nothing to summarise"); return
     if a.check_pages:
         got = fetch_texts([p for p in todo if not p["is_calendar"]])
-        print(f"{sum(bool(t) for t in got.values())} of {len(todo)} articles could be read")
+        print(f"{sum(complete(p, got.get(p['id'])) for p in todo)} of {len(todo)} articles could be read")
         return
     if not os.environ.get("ANTHROPIC_API_KEY"):
         print("::error::ANTHROPIC_API_KEY is not set")
@@ -169,8 +176,17 @@ def main():
         sys.exit(1)
 
     texts = texts_from_scrape()
-    texts.update(fetch_texts([p for p in todo if not p["is_calendar"] and p["id"] not in texts]))
-    ready = [p for p in todo if p["is_calendar"] or p["id"] in texts]      # a page that won't open is tried again next run
+    texts.update(fetch_texts([p for p in todo if not p["is_calendar"] and not complete(p, texts.get(p["id"]))]))
+    # an article that can't be read now is tried again on the next runs
+    unread = store.setdefault("unread", {})
+    ready = []
+    for p in todo:
+        if p["is_calendar"] or complete(p, texts.get(p["id"])):
+            ready.append(p); unread.pop(p["id"], None)
+        elif unread.get(p["id"], 0) + 1 >= MAX_UNREAD:
+            texts[p["id"]] = ""; ready.append(p)
+        else:
+            unread[p["id"]] = unread.get(p["id"], 0) + 1
     client = anthropic.Anthropic(max_retries=3, timeout=120)
     total, done, stopped, report = 0.0, 0, None, []
     with cf.ThreadPoolExecutor(4) as ex:
@@ -191,11 +207,11 @@ def main():
                 done += 1
                 report.append((p, answer))
                 store["posts"][p["id"]] = {**answer, "model": MODEL, "at": datetime.now(timezone.utc).date().isoformat()}
-                store["failed"].pop(p["id"], None)
+                store["failed"].pop(p["id"], None); unread.pop(p["id"], None)
             else:
                 print(f"no summary for {p['url']}: {problem}")
                 store["failed"][p["id"]] = {"tries": store["failed"].get(p["id"], {}).get("tries", 0) + 1, "problem": problem}
-    print(f"{done} of {len(todo)} posts summarised, {len(todo) - len(ready)} pages could not be opened, cost about ${total:.4f}")
+    print(f"{done} of {len(todo)} posts summarised, {len(todo) - len(ready)} articles could not be read, cost about ${total:.4f}")
     if a.sample:
         order = {p["id"]: i for i, p in enumerate(todo)}
         text = f"## Sample summaries ({MODEL}, about ${total:.4f})\n\n" + "\n".join(
