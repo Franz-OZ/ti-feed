@@ -2,7 +2,7 @@
 """Turn the scraped posts into the public feed (docs/posts.json).
 
 - Reads full posts from data/ti_posts.db (written by ti_scraper.py).
-- Keeps an accumulating public state in site/posts.json: titles, short excerpts
+- Keeps an accumulating public state in docs/posts.json: titles, short excerpts
   and links only, never the full article text.
 
 Usage: .venv/bin/python scraper/build_site.py
