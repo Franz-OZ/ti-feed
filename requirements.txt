@@ -4,4 +4,3 @@ lxml
 feedparser
 trafilatura
 python-dateutil
-anthropic>=2.23
