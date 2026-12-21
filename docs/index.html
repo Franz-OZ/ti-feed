@@ -117,7 +117,6 @@ const PAL=["#0079d3","#e0115f","#7a3ff2","#ff6314","#0a8f5a","#46515e","#c2185b"
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const dec=u=>{try{return decodeURI(u)}catch(e){return u}};
-const slug=s=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^A-Za-z0-9]+/g,"");
 const colorOf=c=>{let h=0;for(const ch of c)h=(h*31+ch.charCodeAt(0))>>>0;return PAL[h%PAL.length]};
 const ago=d=>{const s=(Date.now()-d)/1000;if(s<3600)return Math.max(1,Math.round(s/60))+"m ago";if(s<86400)return Math.round(s/3600)+"h ago";const dd=Math.round(s/86400);return dd<30?dd+"d ago":Math.round(dd/30)+"mo ago"};
 const dayKey=d=>d.toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
@@ -139,7 +138,7 @@ function card(p,i){
   return `<article>
     <div class="body">
       <div class="meta"><span class="av" style="background:${colorOf(p.country)}">${esc(ISO[p.country]||p.country.slice(0,2))}</span>
-        <b data-c="${esc(p.country)}">c/${esc(slug(p.country))}</b><span>·</span><span>${esc(p.organisation)}</span><span>·</span>
+        <b data-c="${esc(p.country)}">${esc(p.country)}</b><span>·</span><span>${esc(p.organisation)}</span><span>·</span>
         <time datetime="${esc(p.published_at)}" title="${esc(p._d.toLocaleString("en-GB"))}">${ago(p._d)}</time>
         ${p.language?`<span class="lang">${esc(p.language)}</span>`:""}</div>
       <h2><span class="flair" style="background:${t[1]}">${esc(t[0])}</span><a href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.title||"(untitled)")}</a></h2>
