@@ -107,6 +107,24 @@ def fetch_texts(posts):
     return out
 
 
+# remarks about the web page instead of the subject; the instructions forbid them but they still slip through
+REMARK = re.compile(r"navigation|placeholder|contact details|(text|post|page) (itself |otherwise )?(contains|consists|provided|beyond|is dated)|"
+                    r"(no|so) further details|cannot be (summari[sz]ed|described|confirmed)|download link", re.I)
+
+
+def tidy(answer, post):
+    """Drop remarks about missing text, and give each language a single name."""
+    sentences = re.split(r"(?<=[.!?]) +(?=[A-Z])", answer["summary"])
+    if post["word_count"] < 200:
+        sentences = [x for x in sentences if not REMARK.search(x)]
+    answer["summary"] = " ".join(sentences)
+    lang = re.split(r"\s*[(/]", answer["language"])[0]
+    if post["country"] == "Montenegro" and lang in ("Serbian", "Bosnian", "Croatian"):
+        lang = "Montenegrin"
+    answer["language"] = {"Slovene": "Slovenian"}.get(lang, lang)
+    return answer
+
+
 def ask(client, post, text):
     text = re.sub(r"\n{3,}", "\n\n", text).strip()[:MAX_CHARS]
     prompt = (f"<post>\n<chapter>{post['organisation']} ({post['country']})</chapter>\n<date>{post['published_at'][:10]}</date>\n"
@@ -137,7 +155,7 @@ def ask(client, post, text):
         return None, cost, "answer empty or too long"
     if not text:
         clean["summary"] = ""
-    return clean, cost, None
+    return tidy(clean, post), cost, None
 
 
 def pick_sample(posts, n):
@@ -162,7 +180,8 @@ def main():
     if a.sample:
         todo = pick_sample(posts, a.sample)
     else:
-        todo = [p for p in posts if p["id"] not in store["posts"] and store["failed"].get(p["id"], {}).get("tries", 0) < MAX_TRIES][:a.max]
+        # to redo a summary, add "redo": true to it: the old one stays until the new one is ready
+        todo = [p for p in posts if store["posts"].get(p["id"], {"redo": True}).get("redo") and store["failed"].get(p["id"], {}).get("tries", 0) < MAX_TRIES][:a.max]
     if not todo:
         if store["error"]:
             store["error"] = None; save_store(store)
@@ -185,6 +204,8 @@ def main():
     for p in todo:
         if p["is_calendar"] or complete(p, texts.get(p["id"])):
             ready.append(p); unread.pop(p["id"], None)
+        elif p["id"] in store["posts"]:
+            continue
         elif unread.get(p["id"], 0) + 1 >= MAX_UNREAD:
             texts[p["id"]] = ""; ready.append(p)
         else:
