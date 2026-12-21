@@ -3,25 +3,24 @@
 
 Claude reads the full article in its original language and writes the English directly.
 Results are kept in data/summaries.json, so each post is paid for once; build_site.py
-puts them on the page. Only the summaries are stored, never the article text.
+puts them on the page. Only the summaries are stored here; articles.py keeps the article text in the private archive.
 
 Needs ANTHROPIC_API_KEY (a GitHub secret in the scheduled job).
 
 Usage:  python scraper/summarise.py [--max 40]     summarise posts that have none yet
         python scraper/summarise.py --sample 10    try it on 10 posts, save nothing
 """
-import argparse, json, os, re, sqlite3, sys
+import argparse, json, os, re, sys
 import concurrent.futures as cf
 from datetime import datetime, timezone
 from pathlib import Path
 
-import anthropic, trafilatura
+import anthropic
 
-from textrules import strip_shortcodes
-from ti_scraper import Site
+from articles import ARCHIVE, complete, fetch_texts, texts_from_archive, texts_from_scrape
 
 ROOT = Path(__file__).resolve().parent.parent
-POSTS, STORE, DB = ROOT / "docs" / "posts.json", ROOT / "data" / "summaries.json", ROOT / "data" / "ti_posts.db"
+POSTS, STORE = ROOT / "docs" / "posts.json", ROOT / "data" / "summaries.json"
 
 MODEL = "claude-haiku-5-5"
 PRICE_IN, PRICE_OUT = 0.10, 0.50      # US dollars per million tokens (prompts under 100,000 tokens)
@@ -65,46 +64,6 @@ def load_store():
 def save_store(store):
     body = lambda d: "{\n" + ",\n".join(f"  {json.dumps(k)}: {json.dumps(v, ensure_ascii=False)}" for k, v in sorted(d.items())) + "\n }" if d else "{}"
     STORE.write_text(f'{{\n "error": {json.dumps(store["error"], ensure_ascii=False)},\n "failed": {body(store["failed"])},\n "unread": {body(store.get("unread", {}))},\n "posts": {body(store["posts"])}\n}}\n', encoding="utf-8")
-
-
-def texts_from_scrape():
-    """Full article text of the posts read on this run (the database never leaves the machine)."""
-    if not DB.exists():
-        return {}
-    return dict(sqlite3.connect(DB).execute("SELECT id, content_text FROM posts"))
-
-
-def complete(post, text):
-    """False for an empty page or a block notice: far shorter than the article the scraper saw."""
-    words = len((text or "").split())
-    return words >= 100 or (words > 0 and words >= 0.3 * post["word_count"])
-
-
-def fetch_texts(posts):
-    """Open the pages of posts whose text this run didn't collect, one site at a time."""
-    cfg = json.loads((ROOT / "scraper" / "sites.json").read_text(encoding="utf-8"))["sites"]
-    by_site, out = {}, {}
-    for p in posts:
-        by_site.setdefault(p["country"], []).append(p)
-
-    def one_site(country):
-        site = Site(country, cfg[country], {}, None)
-        got = {}
-        for p in by_site[country]:
-            r = site.get(p["url"])
-            if r is not None:
-                got[p["id"]] = strip_shortcodes(trafilatura.extract(r.text, url=p["url"], include_comments=False) or "")
-                if not complete(p, got[p["id"]]):
-                    title = re.search(r"<title[^>]*>(.*?)</title>", r.text, re.S | re.I)
-                    site.log.append(f"no article on the page (HTTP {r.status_code}, {len(r.text)} characters, page title: {title.group(1).strip()[:80] if title else 'none'}) {p['url']}")
-        for line in site.log:
-            print(f"  {country}: {line}", flush=True)
-        return got
-
-    with cf.ThreadPoolExecutor(8) as ex:
-        for got in ex.map(one_site, [c for c in by_site if c in cfg]):
-            out.update(got)
-    return out
 
 
 # remarks about the web page instead of the subject; the instructions forbid them but they still slip through
@@ -196,8 +155,9 @@ def main():
             store["error"] = "no Claude API key is stored"; save_store(store)
         sys.exit(1)
 
-    texts = texts_from_scrape()
-    texts.update(fetch_texts([p for p in todo if not p["is_calendar"] and not complete(p, texts.get(p["id"]))]))
+    texts = {**texts_from_scrape(), **texts_from_archive()}
+    if not (ARCHIVE / "articles").is_dir():      # with an archive, articles.py has already tried to fetch what is missing
+        texts.update(fetch_texts([p for p in todo if not p["is_calendar"] and not complete(p, texts.get(p["id"]))]))
     # an article that can't be read now is tried again on the next runs
     unread = store.setdefault("unread", {})
     ready = []

@@ -64,6 +64,20 @@ def strip_shortcodes(text):
     return SHORTCODE.sub(" ", text)
 
 
+def full_text(text, lead=""):
+    """The whole article: with the opening paragraph some sites keep apart, and without a second copy of everything."""
+    lines = [x.strip() for x in (text or "").split("\n")]
+    filled = [x for x in lines if x]
+    if len(filled) >= 8 and len(set(filled)) <= 0.6 * len(filled):      # Moldova prints its pages twice (desktop and phone)
+        text = "\n\n".join(dict.fromkeys(filled))
+    squash = lambda t: re.sub(r"\W+", "", t or "").lower()
+    lead = (lead or "").strip()
+    cut_off = re.search(r"(\[?(…|\.\.\.|&hellip;)\]?|[^.!?:)\"”“»])$", lead)
+    if len(lead.split()) >= 12 and not cut_off and squash(lead)[:60] not in squash(text):
+        text = f"{lead}\n\n{text or ''}"
+    return (text or "").strip()
+
+
 def clean_title(title, organisation=""):
     title = re.sub(r"\s+", " ", title or "").strip()
     names = r"Transparency International(?: [\w.]+){0,3}|TI [A-Z]\w+"

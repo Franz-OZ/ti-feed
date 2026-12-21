@@ -1,6 +1,6 @@
 # TI chapter posts — storage design
 
-> The public site (`docs/posts.json`) carries only titles, excerpts and links. The English translation/summary columns below are reserved and not currently filled (translation was dropped in December 2026).
+> The public site (`docs/posts.json`) carries titles, links and English summaries (`summaries.json`). Full articles are kept in a separate private repository, checked out in `archive/` (see `scraper/articles.py`). The English columns in the table below are not used.
 
 Collected by `scraper/ti_scraper.py` (site rules in `scraper/sites.json`).
 Re-run: `.venv/bin/python scraper/ti_scraper.py --days 14` (add `--only "Serbia,Germany"` for a few sites).

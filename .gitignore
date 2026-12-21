@@ -3,6 +3,7 @@ __pycache__/
 .claude/
 .DS_Store
 # full article text stays local, never in the public repo
+archive/
 data/*.db
 data/*.jsonl
 data/*.csv

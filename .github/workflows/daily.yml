@@ -41,6 +41,33 @@ jobs:
       - name: Build the feed
         run: python scraper/build_site.py
 
+      # full articles go to a separate private repository; switched on by scraper/connect_archive.sh
+      - name: Open the private archive
+        id: archive
+        if: vars.ARCHIVE == 'on'
+        continue-on-error: true
+        uses: actions/checkout@v7
+        with:
+          repository: Franz-OZ/ti-feed-archive
+          ssh-key: ${{ secrets.ARCHIVE_KEY }}
+          path: archive
+
+      - name: Save the full articles
+        id: save
+        if: steps.archive.outcome == 'success'
+        continue-on-error: true
+        timeout-minutes: 10
+        run: |
+          python scraper/articles.py
+          cd archive
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git diff --cached --quiet && exit 0
+          git commit -q -m "Articles $(date -u +'%F %H:%M')"
+          git pull -q --rebase
+          git push -q
+
       # switched on with the repository variable SUMMARIES=on; a problem here never holds back the feed
       - name: Write English summaries
         if: vars.SUMMARIES == 'on'
@@ -70,3 +97,9 @@ jobs:
       # after publishing, so a broken site never holds back the feed
       - name: Check that every site worked
         run: python scraper/check_health.py
+
+      - name: Check that the articles were archived
+        if: always() && vars.ARCHIVE == 'on' && steps.save.outcome != 'success'
+        run: |
+          echo "::error::The full articles could not be saved to the private archive"
+          exit 1

@@ -19,7 +19,7 @@ import feedparser, requests, trafilatura
 from bs4 import BeautifulSoup
 from dateutil import parser as dparser
 
-from textrules import classify, clean_excerpt, clean_title, strip_shortcodes
+from textrules import classify, clean_excerpt, clean_title, full_text, strip_shortcodes
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "data"
@@ -382,7 +382,7 @@ class Site:
                 continue
             if d < self.since:
                 continue
-            text = html_to_text(it.get("content_html", ""))
+            text = full_text(html_to_text(it.get("content_html", "")), it.get("excerpt") if it.get("method") == "wp_api" else "")
             path = urlparse(it["url"]).path
             title = clean_title(html_to_text(it.get("title")), self.meta.get("organisation", ""))
             out.append({
