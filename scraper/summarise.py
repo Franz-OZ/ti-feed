@@ -40,9 +40,11 @@ summary: two or three sentences, 70 words at most, in plain and neutral English.
 - Many posts make claims about named people and institutions. Say who makes each claim ("TI Hungary says…", "according to prosecutors…") and never state an allegation as a fact. Keep the legal stage exact: suspected, investigated, charged and convicted are different things.
 - Write names in Latin script. Give institutions, laws and parties their usual English name, or translate the name if there is none, and briefly say what they are when an outsider wouldn't know.
 - Don't open with phrases like "This post" or "The article".
-- If the text is very short, write one sentence. If there is a headline only, return an empty summary.
+- Refer to the chapter as "TI" plus its country, for example "TI Bulgaria" or "TI Serbia", unless it is known by a different name of its own, such as KDI, MANS or Delna. Never translate or spell out its registered local name.
+- The text was copied from a web page by a program, so it can include menus, contact details, download links or cookie and map notices, and the article itself can be missing. Leave all of that out and never mention it, or what the post does not contain.
+- If the text is very short, write one sentence. If there is nothing beyond the headline, return an empty summary.
 
-language: the English name of the language the post is written in, for example "Greek"."""
+language: the English name of the language the post is written in: one name only, for example "Greek", "Slovenian" or "Montenegrin"."""
 
 SCHEMA = {
     "type": "object",
