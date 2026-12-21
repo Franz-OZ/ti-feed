@@ -86,6 +86,26 @@ def write(post, text, path=None):
     path.write_text(f"---\n{head}saved_at: \"{datetime.now(timezone.utc).date()}\"\n---\n\n{text.strip()}\n", encoding="utf-8")
 
 
+def edited(old, new):
+    """True when sentences were added, removed or reworded, not just laid out differently."""
+    squash = lambda t: re.sub(r"\W+", "", t).lower()
+    a, b = squash(old), squash(new)
+    missing = lambda text, other: any(len(x.split()) > 5 and squash(x) not in other for x in re.split(r"[\n.!?;]+", text))
+    return a != b and (missing(old, b) or missing(new, a))
+
+
+def redo_summaries(ids):
+    """Ask summarise.py for a new summary of these posts; the old one stays until then."""
+    path = ROOT / "data" / "summaries.json"
+    if not ids or not path.exists():
+        return
+    lines = path.read_text(encoding="utf-8").split("\n")
+    for n, line in enumerate(lines):
+        if any(line.startswith(f'  "{i}": {{"language"') for i in ids) and '"redo"' not in line:
+            lines[n] = line.replace("{", '{"redo": true, ', 1)
+    path.write_text("\n".join(lines), encoding="utf-8")
+
+
 def main():
     if not ARCHIVE.is_dir():
         sys.exit(f"::error::The private archive is not checked out in {ARCHIVE.name}/")
@@ -93,7 +113,7 @@ def main():
     have, scraped = stored(), texts_from_scrape()
     tries_file = ARCHIVE / "missing.json"
     tries = json.loads(tries_file.read_text(encoding="utf-8")) if tries_file.exists() else {}
-    new = changed = 0
+    new, changed = 0, []
     wanted = []
     for p in posts:
         text = scraped.get(p["id"]) or ""
@@ -105,18 +125,19 @@ def main():
         elif complete(p, text):
             old = read(have[p["id"]])
             # the chapter edited the post; git keeps the earlier version. A much shorter text is more likely a bad read
-            if text.split() != old.split() and len(text.split()) >= 0.7 * len(old.split()):
-                write(p, text, have[p["id"]]); changed += 1
+            if edited(old, text) and len(text.split()) >= 0.7 * len(old.split()):
+                write(p, text, have[p["id"]]); changed.append(p["id"])
     fetched = fetch_texts(wanted)
     for p in wanted:
         if complete(p, fetched.get(p["id"])):
             write(p, fetched[p["id"]]); new += 1
         else:
             tries[p["id"]] = tries.get(p["id"], 0) + 1
+    redo_summaries(changed)
     have = stored()
     tries = {i: n for i, n in tries.items() if i not in have}
     tries_file.write_text(json.dumps(tries, indent=1, sort_keys=True) + "\n", encoding="utf-8")
-    print(f"{new} articles added, {changed} updated; {sum(p['id'] in have for p in posts)} of {len(posts)} posts archived in full")
+    print(f"{new} articles added, {len(changed)} updated; {sum(p['id'] in have for p in posts)} of {len(posts)} posts archived in full")
 
 
 if __name__ == "__main__":

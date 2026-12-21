@@ -114,6 +114,8 @@ def ask(client, post, text):
         return None, cost, "answer empty or too long"
     if not text:
         clean["summary"] = ""
+    if re.search(r"[\u0370-\u03ff\u0400-\u04ff]", clean["title"] + clean["summary"]):      # Greek or Cyrillic letters left in
+        return None, cost, "not fully in English"
     return tidy(clean, post), cost, None
 
 
