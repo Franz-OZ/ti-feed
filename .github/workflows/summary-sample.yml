@@ -1,0 +1,29 @@
+name: Summary sample
+
+# Shows what the English summaries look like, on the run's page. Changes nothing on the site.
+on:
+  workflow_dispatch:
+    inputs:
+      posts:
+        description: "How many posts to try"
+        default: "10"
+
+permissions:
+  contents: read
+
+jobs:
+  sample:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Summarise a few posts
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          POSTS: ${{ inputs.posts }}
+        run: python scraper/summarise.py --sample "$POSTS"

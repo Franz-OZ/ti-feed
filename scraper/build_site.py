@@ -21,6 +21,7 @@ ROOT = Path(__file__).resolve().parent.parent
 DB = ROOT / "data" / "ti_posts.db"
 OUT = ROOT / "docs" / "posts.json"
 STATUS = ROOT / "docs" / "status.json"
+SUMMARIES = ROOT / "data" / "summaries.json"
 REPORT = ROOT / "data" / "last_run_report.json"
 EXCERPT_CHARS = 320
 HISTORY = 28    # runs kept per site: two weeks at two runs a day
@@ -125,10 +126,17 @@ def main():
             state[r["id"]] = public_record(r, state.get(r["id"]))
 
     out = sorted((v for v in state.values() if v["country"] not in DROPPED and v["post_type"] not in SKIP_TYPES), key=lambda r: r["published_at"], reverse=True)
+    # English titles and summaries, written by summarise.py
+    store = json.loads(SUMMARIES.read_text(encoding="utf-8")) if SUMMARIES.exists() else {"posts": {}, "failed": {}, "error": None}
+    for r in out:
+        s = store["posts"].get(r["id"], {})
+        r["title_en"], r["summary_en"], r["written_in"] = s.get("title"), s.get("summary"), s.get("language")
+        r["no_english"] = store["failed"].get(r["id"], {}).get("tries", 0) >= 3      # summarise.py has given up on it
+    summaries = {"on": bool(store["posts"]), "waiting": sum(not r["title_en"] and not r["no_english"] for r in out), "error": store["error"]}
     OUT.parent.mkdir(exist_ok=True)
     with open(OUT, "w", encoding="utf-8") as f:
         f.write("[\n" + ",\n".join(json.dumps(o, ensure_ascii=False) for o in out) + "\n]\n")
-    (OUT.parent / "meta.json").write_text(json.dumps({"updated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"), "posts": len(out)}))
+    (OUT.parent / "meta.json").write_text(json.dumps({"updated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"), "posts": len(out), "summaries": summaries}))
     new = {}
     for r in out:
         if r["id"] not in before:
