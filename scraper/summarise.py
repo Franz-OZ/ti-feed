@@ -75,7 +75,7 @@ def texts_from_scrape():
 def complete(post, text):
     """False for an empty page or a block notice: far shorter than the article the scraper saw."""
     words = len((text or "").split())
-    return words > 0 and words >= 0.3 * post["word_count"]
+    return words >= 100 or (words > 0 and words >= 0.3 * post["word_count"])
 
 
 def fetch_texts(posts):
