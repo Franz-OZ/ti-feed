@@ -10,13 +10,15 @@ A daily-updated feed of posts from Transparency International chapter websites i
 2. `scraper/build_site.py` merges them into `docs/posts.json`, keeping only titles, short excerpts and links: the full articles stay on the chapters' own websites.
 3. `docs/index.html` shows the feed, newest first, filterable by country and post type.
 
-A GitHub Actions workflow (`.github/workflows/daily.yml`) runs both steps every day at 05:30 UTC, commits `docs/posts.json` and redeploys GitHub Pages.
+A GitHub Actions workflow (`.github/workflows/daily.yml`) runs both steps every day at 05:30 UTC, commits `docs/` and redeploys GitHub Pages. Each run looks back 14 days, so posts are still picked up after a site or the job has been down for a while.
+
+**When a site breaks:** every run records each site's health in `docs/status.json`, shown under "Site status" on the page. After publishing, `scraper/check_health.py` marks the run as failed (which makes GitHub notify the workflow's owner, if their notifications are on) when a site has had problems two runs in a row, again on every seventh, or at once if half of all sites are down. The feed itself is still updated.
 
 ## Run locally
 
 ```bash
 python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
-.venv/bin/python scraper/ti_scraper.py --days 30
+.venv/bin/python scraper/ti_scraper.py --days 14
 .venv/bin/python scraper/build_site.py
 python3 -m http.server --directory docs
 ```

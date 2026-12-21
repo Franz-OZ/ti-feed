@@ -6,15 +6,20 @@
   and updated, never removed. Titles, short excerpts and links only, never the
   full article text.
 
+- Keeps the health of every chapter website in docs/status.json (shown on the
+  page, and read by check_health.py).
+
 Usage: .venv/bin/python scraper/build_site.py
 """
 import json, re, sqlite3
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 DB = ROOT / "data" / "ti_posts.db"
 OUT = ROOT / "docs" / "posts.json"
+STATUS = ROOT / "docs" / "status.json"
+REPORT = ROOT / "data" / "last_run_report.json"
 EXCERPT_CHARS = 320
 DROPPED = {"Finland", "Luxembourg", "Poland", "Ukraine"}
 SKIP_TYPES = {"job"}   # job adverts are not shown in the feed
@@ -29,6 +34,9 @@ def trim(text, n=EXCERPT_CHARS):
 
 
 def public_record(row, prev):
+    # a page that failed to load must not replace the text collected on an earlier run
+    if prev and row["word_count"] * 2 < prev["word_count"]:
+        row = {**row, "excerpt": prev["excerpt"], "word_count": prev["word_count"], "title": row["title"] or prev["title"]}
     return {
         "id": row["id"], "country": row["country"], "organisation": row["organisation"],
         "region_group": row["region_group"], "site": row["site"], "url": row["url"],
@@ -41,23 +49,71 @@ def public_record(row, prev):
     }
 
 
+def story_key(r):
+    return r["country"], re.sub(r"\W+", "", r["title"].lower()), r["published_at"][:10]
+
+
+def is_quiet(dates, now):
+    """No post for much longer than this site's usual gap (45 days when there is too little history)."""
+    if not dates:
+        return False
+    recent = sorted(d for d in dates if d > now - timedelta(days=90))
+    limit = 45
+    if len(recent) >= 5:
+        limit = max(14, 4 * (recent[-1] - recent[0]).days / (len(recent) - 1))
+    return (now - max(dates)).days > limit
+
+
+def update_status(posts):
+    now = datetime.now(timezone.utc)
+    status = json.loads(STATUS.read_text(encoding="utf-8")) if STATUS.exists() else {"run_at": None, "sites": {}}
+    sites = status["sites"]
+    run = json.loads(REPORT.read_text(encoding="utf-8")) if REPORT.exists() else {}
+    if isinstance(run, dict) and run.get("run_at") and run["run_at"] != status["run_at"]:
+        for r in run["sites"]:
+            old = sites.get(r["country"], {})
+            ok = r["state"] == "ok"
+            sites[r["country"]] = {
+                "site": r["site"], "state": r["state"], "problems": r["problems"],
+                "failed_runs": 0 if ok else old.get("failed_runs", 0) + 1,
+                "last_ok": run["run_at"] if ok else old.get("last_ok"),
+            }
+        status["run_at"] = run["run_at"]
+    configured = json.loads((ROOT / "scraper" / "sites.json").read_text(encoding="utf-8"))["sites"]
+    dates = {}
+    for p in posts:
+        dates.setdefault(p["country"], []).append(datetime.fromisoformat(p["published_at"]))
+    status["sites"] = {c: s for c, s in sorted(sites.items()) if c in configured}
+    for c, s in status["sites"].items():
+        s["last_post"] = max(dates[c]).date().isoformat() if c in dates else None
+        s["quiet"] = is_quiet(dates.get(c), now)
+    STATUS.write_text(json.dumps(status, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+
+
 def main():
     state = {}
     if OUT.exists():
         state = {r["id"]: r for r in json.loads(OUT.read_text(encoding="utf-8"))}
+    known = {story_key(r) for r in state.values()}
     if DB.exists():
         db = sqlite3.connect(DB)
         db.row_factory = sqlite3.Row
         for r in db.execute("SELECT * FROM posts"):
             r = dict(r)
-            if r["country"] not in DROPPED:
-                state[r["id"]] = public_record(r, state.get(r["id"]))
+            if r["country"] in DROPPED:
+                continue
+            # the same story can turn up under a second address on a later run
+            if r["id"] not in state and story_key(r) in known:
+                continue
+            known.add(story_key(r))
+            state[r["id"]] = public_record(r, state.get(r["id"]))
 
     out = sorted((v for v in state.values() if v["country"] not in DROPPED and v["post_type"] not in SKIP_TYPES), key=lambda r: r["published_at"], reverse=True)
     OUT.parent.mkdir(exist_ok=True)
     with open(OUT, "w", encoding="utf-8") as f:
         f.write("[\n" + ",\n".join(json.dumps(o, ensure_ascii=False) for o in out) + "\n]\n")
     (OUT.parent / "meta.json").write_text(json.dumps({"updated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"), "posts": len(out)}))
+    update_status(out)
     print(f"{len(out)} posts in {OUT.relative_to(ROOT)}")
 
 

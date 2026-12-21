@@ -3,7 +3,7 @@
 > The public site (`docs/posts.json`) carries only titles, excerpts and links. The English translation/summary columns below are reserved and not currently filled (translation was dropped in December 2026).
 
 Collected by `scraper/ti_scraper.py` (site rules in `scraper/sites.json`).
-Re-run: `.venv/bin/python scraper/ti_scraper.py --days 30` (add `--only "Serbia,Germany"` for a few sites).
+Re-run: `.venv/bin/python scraper/ti_scraper.py --days 14` (add `--only "Serbia,Germany"` for a few sites).
 
 ## Files
 
@@ -12,7 +12,7 @@ Re-run: `.venv/bin/python scraper/ti_scraper.py --days 30` (add `--only "Serbia,
 | `ti_posts.db` | **Source of truth.** SQLite, one row per post (table `posts`). Re-runs upsert by `id`, so the history accumulates. |
 | `ti_posts.jsonl` | Full export, one JSON object per line (lists as real arrays). Good for feeding an LLM or loading into pandas. |
 | `ti_posts.csv` | Light view for spreadsheets: no HTML or full text. |
-| `last_run_report.json` | Per-site log of the last run (method used, errors, skipped items). |
+| `last_run_report.json` | Per-site result of the last run: state (`ok`, `partial`, `failed`), problems, and the full log. `build_site.py` turns it into `docs/status.json`. |
 
 ## Table `posts`
 

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Collect recent posts from Transparency International chapter websites.
 
-Usage:  .venv/bin/python scraper/ti_scraper.py [--days 30] [--only Country,Country]
+Usage:  .venv/bin/python scraper/ti_scraper.py [--days 14] [--only Country,Country]
 
 Each site in sites.json is read through its WordPress REST API, RSS feed, sitemap
 or HTML news listing (merged and de-duplicated). Every post published in the
@@ -32,6 +32,9 @@ WP_SKIP_TYPES = {"pages", "media", "blocks", "templates", "template-parts", "nav
                  "font-faces", "global-styles", "elementor_library", "jet-menu", "jet-engine", "jupiterx-popups",
                  "foogallery", "foogallery-album", "rm_content_editor", "e-floating-buttons", "wp_block", "wp_template"}
 MAX_LISTING_LINKS = 60
+# One dead or crawling site must not hold up the whole run (the daily job is stopped after 60 minutes).
+GIVE_UP_AFTER = 3            # unanswered requests in a row
+SITE_BUDGET = 25 * 60        # seconds
 
 # ---------------------------------------------------------------- helpers
 
@@ -101,14 +104,23 @@ TYPE_RULES = [
     ("press_release", r"press|pressemitteil|comunicat|priopćen|priopcen|pressiteade|tiedote|saopšten|saopsten|basın|basin|komunikat|soobshch|pranešim|persbericht|pressmeddel|δελτ|соопшт|прессрел|priop"),
     ("publication",   r"publi|report|rapport|bericht|izvješ|izvjes|raport|study|studie|analiz|research|valjaanne|issue|radovi|policy-brief|izvešt"),
     ("event",         r"event|veranstalt|evento|događ|dogadj|webinar|conference|konferen|seminar|workshop|delavnic|ünnep|forum|invitation|inbjudan|kutsu|üritus"),
-    ("job",           r"job|career|vacanc|stellen|lavora|zaposl|praca|praktik|intern|natječaj|natjecaj|konkurs|vacancy|pályázat|ilan"),
     ("opinion",       r"blog|opinion|comment|kommentar|kolumn|column|op-ed|interview|gastbeitrag|vélemény|stav"),
     ("media",         r"podcast|video|galer|photo|media-coverage|u-medijima|in-the-media|medijima|presseschau"),
     ("campaign",      r"campaign|kampagne|kampanj|petition|peticij|donat|spend|giving"),
 ]
 
-def classify(*parts):
-    blob = " ".join(p for p in parts if p).lower()
+# Job adverts are hidden from the feed, so a wrong match loses a real post. Match whole words only
+# ("intern" once hid every "Transparency International" headline): plain words count in the site's own
+# section names, titles need an unambiguous phrase ("the regulator must do its job" is news).
+JOB_SECTION = re.compile(r"\b(jobs?|careers?|vacanc(y|ies)|vacatures?|karriere|stellen(angebote?|ausschreibung(en)?)|internships?|lavora-con-noi|zaposlitev|zapošljavanje|zaposljavanje|állás(ok)?|praktikplats(er)?)\b")
+JOB_TITLE = re.compile(r"\b(job (offer|opening|opportunity|vacancy|advert)s?|vacancy (notice|announcement)|(we are|we're|is|now) hiring|call for interns|internship (offer|opportunity|position|programme|program)s?|stellen(angebot|ausschreibung)|wir suchen dich|vacature|offre d.emploi|offre de stage|oferta de empleo|álláshirdetés|állásajánlat|iş ilanı|konkurs za posao|natječaj za radno mjesto|oglas za posao)\b")
+
+def classify(source, categories, path, title):
+    title = (title or "").lower()
+    sections = " ".join([source or "", categories or "", path.rstrip("/").rsplit("/", 1)[0]]).lower()
+    if JOB_SECTION.search(sections) or JOB_TITLE.search(title):
+        return "job"
+    blob = " ".join(p for p in (source, categories, path, title) if p).lower()
     for name, rx in TYPE_RULES:
         if re.search(rx, blob):
             return name
@@ -126,20 +138,42 @@ class Site:
         self.log = []
         self.items = {}          # norm_url -> dict
         self.lang = None
+        self.working = set()     # methods that returned something usable
+        self.problems = []       # plain-language reasons why posts may be missing (shown on the site)
+        self.last_err = ""
+        self.unanswered = 0
+        self.started = None
+
+    def problem(self, text):
+        if text not in self.problems:
+            self.problems.append(text)
 
     def get(self, url, **kw):
+        self.started = self.started or time.monotonic()
+        if self.unanswered >= GIVE_UP_AFTER:
+            return None
+        if time.monotonic() - self.started > SITE_BUDGET:
+            self.last_err = "too slow"
+            self.problem("site too slow, stopped before the end")
+            return None
         for attempt in range(2):
             try:
                 r = self.s.get(url, timeout=self.timeout, **kw)
+                self.unanswered = 0
                 time.sleep(0.4)  # be polite
                 if r.status_code >= 400 and not self.ignore_status:
                     self.log.append(f"HTTP {r.status_code} {url}")
+                    self.last_err = f"HTTP {r.status_code}"
                     return None
                 return r
             except Exception as e:
                 err = e
                 time.sleep(2)
         self.log.append(f"ERR {type(err).__name__} {url}")
+        self.unanswered += 1
+        if self.unanswered == GIVE_UP_AFTER:
+            self.problem("site stopped answering")
+        self.last_err = "timed out" if "Timeout" in type(err).__name__ else "no connection"
         return None
 
     def add(self, url, **f):
@@ -153,15 +187,18 @@ class Site:
 
     # --- WordPress REST API
     def wp(self, types):
-        if types == "auto":
+        auto = types == "auto"
+        if auto:
             r = self.get(self.base + "/wp-json/wp/v2/types")
             if r is None:
                 types = ["posts"]
+                self.problem(f"list of post sections unavailable ({self.last_err})")
             else:
                 try:
                     types = [v.get("rest_base") or k for k, v in r.json().items()]
                 except Exception:
                     types = ["posts"]
+                    self.problem("list of post sections unreadable")
                 types = [t for t in types if t not in WP_SKIP_TYPES and re.fullmatch(r"[a-z0-9_-]+", t)]
         after = self.since.strftime("%Y-%m-%dT%H:%M:%S")
         n = 0
@@ -170,12 +207,21 @@ class Site:
                 q = {"after": after, "per_page": 50, "page": page, "_embed": "wp:term,author"}
                 r = self.get(f"{self.base}/wp-json/wp/v2/{t}?{urlencode(q)}")
                 if r is None:
+                    # plugin-made types often refuse public access; that is normal, not a fault
+                    private = auto and t != "posts" and self.last_err in ("HTTP 400", "HTTP 401", "HTTP 403", "HTTP 404")
+                    if not private:
+                        self.problem(f"section '{t}' unavailable ({self.last_err})")
                     break
                 try:
                     posts = r.json()
                 except Exception:
-                    self.log.append(f"bad json {t}"); break
-                if not isinstance(posts, list) or not posts:
+                    posts = None
+                if not isinstance(posts, list):
+                    self.log.append(f"bad json {t}")
+                    self.problem(f"section '{t}' returned something other than posts")
+                    break
+                self.working.add("wp")
+                if not posts:
                     break
                 for p in posts:
                     terms = [x.get("name") for grp in (p.get("_embedded", {}).get("wp:term") or []) for x in (grp or []) if isinstance(x, dict)]
@@ -197,8 +243,13 @@ class Site:
         for u in urls:
             r = self.get(u)
             if r is None:
+                self.problem(f"news feed unavailable ({self.last_err})")
                 continue
             f = feedparser.parse(r.content)
+            if not f.entries:
+                self.problem("news feed is empty or unreadable")
+                continue
+            self.working.add("rss")
             for e in f.entries:
                 d = to_dt(e.get("published_parsed") or e.get("updated_parsed") or e.get("published"))
                 if d and d < self.since:
@@ -216,12 +267,15 @@ class Site:
         n = 0
         for u in urls:
             r = self.get(u)
-            if r is None or b"<" not in r.content[:200]:
+            if r is None:
+                self.problem(f"sitemap unavailable ({self.last_err})")
                 continue
             try:
                 root = ET.fromstring(r.content)
             except ET.ParseError:
+                self.problem("sitemap unreadable")
                 continue
+            self.working.add("sitemap")
             ns = {"sm": "http://www.sitemaps.org/schemas/sitemap/0.9"}
             subs = [(l.findtext("sm:loc", "", ns), to_dt(l.findtext("sm:lastmod", "", ns))) for l in root.findall("sm:sitemap", ns)]
             if subs and depth < 2:
@@ -242,6 +296,7 @@ class Site:
         for u in cfg["urls"]:
             r = self.get(u)
             if r is None:
+                self.problem(f"news page {urlparse(u).path or '/'} unavailable ({self.last_err})")
                 continue
             s = BeautifulSoup(r.text, "lxml")
             for a in s.find_all("a", href=True):
@@ -250,6 +305,10 @@ class Site:
                     links.append(h)
         for h in links[:cfg.get("max_links", MAX_LISTING_LINKS)]:
             self.add(h, method="listing", needs_date=True)
+        if links:
+            self.working.add("listing")
+        else:
+            self.problem("no post links found on the news page (layout changed or access blocked)")
         self.log.append(f"listing: {len(links)} links")
 
     # --- full article fetch / enrichment
@@ -259,6 +318,7 @@ class Site:
             return it
         r = self.get(it["url"])
         if r is None:
+            it["page_failed"] = True
             return it
         html = r.text
         doc = trafilatura.bare_extraction(html, url=it["url"], with_metadata=True, include_comments=False)
@@ -300,10 +360,14 @@ class Site:
         if "rss" in m: self.rss(m["rss"])
         if "sitemap" in m: self.sitemap(m["sitemap"])
         if "listing" in m: self.listing(m["listing"])
-        out = []
+        out, pages, unopened, undated = [], 0, 0, 0
         for key, it in self.items.items():
             it = self.enrich(it)
             d = it.get("published_at")
+            if it.get("needs_date"):
+                pages += 1
+                unopened += bool(it.get("page_failed"))
+                undated += d is None
             if d is None:
                 self.log.append(f"no date, skipped {it['url']}")
                 continue
@@ -338,6 +402,11 @@ class Site:
                 "content_hash": hashlib.sha1(text.encode()).hexdigest()[:16],
                 "summary_en": None, "title_en": None, "topics": None,
             })
+        if unopened >= 3 and unopened * 2 >= pages:
+            self.problem(f"{unopened} of {pages} post pages could not be opened")
+        if pages >= 3 and undated == pages:
+            self.problem("no dates found on any post page")
+            self.working.discard("listing")
         # same story reachable under two URLs (e.g. Serbia lists it in several sections)
         seen, uniq = set(), []
         for r in sorted(out, key=lambda r: -r["word_count"]):
@@ -346,6 +415,9 @@ class Site:
                 continue
             seen.add(k); uniq.append(r)
         return uniq
+
+    def state(self):
+        return "failed" if not self.working else "partial" if self.problems else "ok"
 
 # ---------------------------------------------------------------- storage
 
@@ -385,7 +457,7 @@ def save(rows):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--days", type=int, default=30)
+    ap.add_argument("--days", type=int, default=14)
     ap.add_argument("--only", default="")
     a = ap.parse_args()
     since = datetime.now(timezone.utc) - timedelta(days=a.days)
@@ -403,12 +475,15 @@ def main():
                 got = fu.result()
             except Exception as e:
                 got = []; s.log.append(f"CRASH {type(e).__name__}: {e}")
+                s.working.clear(); s.problem(f"scraper error ({type(e).__name__})")
             rows += got
-            report.append((s.country, len(got), s.log))
-            print(f"{s.country:24} {len(got):3} posts   " + " | ".join(l for l in s.log if not l.startswith('no date'))[:220], flush=True)
+            report.append({"country": s.country, "site": urlparse(s.base).netloc, "posts": len(got),
+                           "state": s.state(), "problems": s.problems, "log": s.log})
+            print(f"{s.country:24} {len(got):3} posts   {s.state():8}" + " | ".join(s.problems + [""]) + " | ".join(l for l in s.log if not l.startswith('no date'))[:220], flush=True)
     total = save(rows)
     DATA.mkdir(exist_ok=True)
-    json.dump([{"country": c, "posts": n, "log": l} for c, n, l in sorted(report)], open(DATA / "last_run_report.json", "w"), ensure_ascii=False, indent=1)
+    run = {"run_at": datetime.now(timezone.utc).isoformat(timespec="seconds"), "sites": sorted(report, key=lambda r: r["country"])}
+    (DATA / "last_run_report.json").write_text(json.dumps(run, ensure_ascii=False, indent=1), encoding="utf-8")
     print(f"\n{len(rows)} posts this run since {since.date()}; {total} in database -> {DATA}")
 
 if __name__ == "__main__":

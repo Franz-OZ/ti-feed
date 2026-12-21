@@ -7,7 +7,7 @@ on:
     inputs:
       days:
         description: "How many days back to scrape"
-        default: "3"
+        default: "14"
 
 permissions:
   contents: write
@@ -31,7 +31,7 @@ jobs:
 
       - name: Scrape chapter websites
         env:
-          DAYS: ${{ inputs.days || '3' }}
+          DAYS: ${{ inputs.days || '14' }}
         run: python scraper/ti_scraper.py --days "$DAYS"
 
       - name: Build the feed
@@ -46,5 +46,10 @@ jobs:
           git add docs/
           git diff --cached --quiet && exit 0
           git commit -m "Daily update $(date -u +%F)"
+          git pull --rebase
           git push
           gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds" --silent
+
+      # after publishing, so a broken site never holds back the feed
+      - name: Check that every site worked
+        run: python scraper/check_health.py

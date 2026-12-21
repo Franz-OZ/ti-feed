@@ -112,8 +112,7 @@
         "listing": {
           "urls": [
             "https://www.transparency.it/informati/news",
-            "https://www.transparency.it/informati/blog",
-            "https://www.transparency.it/informati/comunicati-stampa"
+            "https://www.transparency.it/informati/blog"
           ],
           "pattern": "^https://www\\.transparency\\.it/informati/(news|blog|comunicati-stampa)/[^/?#]+$"
         }
@@ -182,9 +181,6 @@
     "Slovenia": {
       "base": "https://www.transparency.si",
       "methods": {
-        "rss": [
-          "https://www.transparency.si/feed/"
-        ],
         "listing": {
           "urls": [
             "https://www.transparency.si/novice/"
@@ -226,6 +222,9 @@
           "reports",
           "podcasts",
           "campaigns"
+        ],
+        "rss": [
+          "https://kdi-kosova.org/?post_type=activities&feed=rss2"
         ]
       }
     },

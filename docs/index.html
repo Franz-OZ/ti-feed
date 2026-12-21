@@ -77,6 +77,11 @@ aside .in{padding:12px 14px}
 .empty{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:28px;text-align:center;color:var(--mute)}
 #status{color:var(--mute);padding:20px 4px}
 @media(prefers-reduced-motion:no-preference){article{transition:border-color .15s}}
+.hl{list-style:none;margin:0;padding:0;font-size:13px}
+.hl li{padding:6px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}
+.hl small{display:block;color:var(--mute);font-size:12px}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px}
+#health summary{cursor:pointer;font-size:13px;padding:6px 0}
 </style>
 </head>
 <body>
@@ -106,6 +111,14 @@ aside .in{padding:12px 14px}
     <div class="box">
       <h3>Countries</h3>
       <div class="in"><ul class="comms" id="comms"></ul></div>
+    </div>
+    <div class="box" id="health" hidden>
+      <h3>Site status</h3>
+      <div class="in">
+        <p class="note" id="hsum"></p>
+        <ul class="hl" id="hbad"></ul>
+        <details><summary>All sites</summary><ul class="hl" id="hall"></ul></details>
+      </div>
     </div>
   </aside>
 </div>
@@ -151,6 +164,17 @@ function card(p,i){
       </div>
     </div></article>`;
 }
+function health(h){
+  const all=Object.entries(h.sites);if(!all.length)return;
+  const day=d=>new Date(d).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"});
+  const kind=s=>s.state==="failed"?["#d32f2f","Not working"]:s.state==="partial"?["#e08600","Partly working"]:s.quiet?["#e08600","Unusually quiet"]:["#2e9e5b","Working"];
+  const row=([c,s])=>{const[col,l]=kind(s);return `<li><span class="dot" style="background:${col}"></span>${esc(c)}<small>${esc([l,...s.problems,s.last_post?"last post "+day(s.last_post):"no posts since the archive began"].join(" · "))}</small></li>`};
+  const bad=all.filter(([,s])=>s.state!=="ok"),quiet=all.filter(([,s])=>s.state==="ok"&&s.quiet);
+  $("hsum").textContent=(bad.length?`${all.length-bad.length} of ${all.length} chapter websites were read without problems at the last check. Posts may be missing from:`:`All ${all.length} chapter websites were read without problems at the last check.`);
+  $("hbad").innerHTML=[...bad,...quiet].map(row).join("");
+  $("hall").innerHTML=all.map(row).join("");
+  $("health").hidden=false;
+}
 let cur=[];
 function render(){
   cur=visible();
@@ -184,6 +208,7 @@ fetch("posts.json").then(async r=>{
 }).then(d=>{
   posts=d.filter(p=>TYPES[p.post_type]).map(p=>Object.assign(p,{_d:new Date(p.published_at),_hay:[p.title,p.excerpt,p.country,p.organisation].join(" ").toLowerCase()}));
   fetch("meta.json").then(r=>r.json()).then(m=>{if(m.updated_at)$("upd").textContent=`, last checked ${new Date(m.updated_at).toLocaleString("en-GB",{day:"numeric",month:"long",year:"numeric",hour:"2-digit",minute:"2-digit"})}`}).catch(()=>{});
+  fetch("status.json").then(r=>r.json()).then(health).catch(()=>{});
   render();
 }).catch(err=>{$("feed").innerHTML=`<div class="empty">Couldn't load the posts: ${esc(err.message)}</div>`});
 }
