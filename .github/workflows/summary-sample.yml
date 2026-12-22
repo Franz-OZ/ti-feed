@@ -29,7 +29,8 @@ jobs:
           python-version: "3.12"
           cache: pip
           cache-dependency-path: requirements.lock
-      - run: pip install --require-hashes --only-binary :all: -r requirements.lock
+      - run: |
+          pip install --require-hashes --only-binary :all: -r requirements.lock
       - name: Summarise a few posts
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
