@@ -21,7 +21,11 @@ header h1 span{color:#ff8ab4;font-weight:500}
 #q::placeholder{color:#a8b4d4}
 #q:focus-visible,select:focus-visible,button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .wrap{max-width:1240px;margin:0 auto;padding:16px max(16px,3vw);display:grid;grid-template-columns:minmax(0,1fr) 312px;gap:24px;align-items:start}
-@media(max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}aside{order:-1}}
+.pick{display:none}
+#clear{margin-left:auto;color:var(--acc)}#clear[hidden]{display:none}
+@media(max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}
+.pick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;flex:1 0 100%}
+.bar .pick select{width:100%;font-size:16px;font-weight:500;color:var(--ink);background:var(--rail);border:1px solid var(--line);border-radius:6px;min-height:44px;padding:8px}}
 .bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:8px 10px;margin-bottom:12px}
 .bar button,.bar select{font:inherit;font-size:15px;font-weight:600;border:0;background:transparent;color:var(--mute);padding:8px 12px;border-radius:20px;min-height:40px;cursor:pointer}
 .bar button[aria-pressed=true]{background:var(--rail);color:var(--ink)}
@@ -63,6 +67,7 @@ h2 a{text-decoration:none}h2 a:hover{text-decoration:underline}
 .tp{display:flex;flex-wrap:wrap;gap:4px;margin:2px 0 4px}
 .tp button{font:inherit;font-size:12px;border:1px solid var(--line);background:var(--rail);color:var(--ink);border-radius:10px;padding:2px 8px;cursor:pointer;min-height:26px}
 .tp button[aria-pressed=true]{background:var(--acc);color:#fff;border-color:var(--acc)}
+@media(max-width:900px){.tp{gap:6px}.tp button{min-height:34px;padding:2px 11px;border-radius:17px}}
 .mt{font-size:12px;color:var(--mute);font-style:italic}
 aside .box{background:var(--card);border:1px solid var(--line);border-radius:6px;overflow:hidden;margin-bottom:14px}
 aside .box h3{margin:0;padding:12px 14px;font-size:15px;background:var(--top);color:#fff}
@@ -83,6 +88,8 @@ aside .in{padding:12px 14px}
 #status{color:var(--mute);padding:20px 4px}
 @media(prefers-reduced-motion:no-preference){article{transition:border-color .15s}}
 #health{scroll-margin-top:80px}
+#up{display:none}
+@media(max-width:900px){#health{scroll-margin-top:154px}#up{display:block;padding:12px 14px;font-size:14px;font-weight:600;color:var(--acc);text-decoration:none;border-top:1px solid var(--line)}}
 #pill{order:3;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border:1px solid #33467a;border-radius:22px;background:#14295c;color:#fff;font-size:14px;font-weight:600;text-decoration:none;white-space:nowrap}
 #pill[hidden]{display:none}
 .hs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 10px}
@@ -113,7 +120,9 @@ aside .in{padding:12px 14px}
 <div class="wrap">
   <main>
     <div class="bar">
+      <div class="pick"><select id="selc" aria-label="Country"></select><select id="selp" aria-label="Topic"></select></div>
       <label for="cal"><input id="cal" type="checkbox"> <span id="callab">Show calendar entries</span></label>
+      <button id="clear" type="button" hidden>Clear filters</button>
     </div>
     <div id="feed"><p id="status">Loading posts…</p></div>
   </main>
@@ -122,6 +131,7 @@ aside .in{padding:12px 14px}
       <h3 id="hh">Site status</h3>
       <div class="in" id="hbody"><p class="note">Loading…</p></div>
       <p class="note" id="eng" style="padding:0 14px 12px" hidden></p>
+      <a id="up" href="#top">↑ Back to the posts</a>
     </section>
     <div class="box">
       <h3>About this feed</h3>
@@ -129,6 +139,10 @@ aside .in{padding:12px 14px}
         <div class="stats" id="stats"></div>
         <p class="note">A permanent archive of posts from Transparency International chapter websites, checked twice a day<span id="upd"></span>. New posts are added and nothing is removed. <span id="lang">Titles and excerpts are in each site's own language; follow the link to read the full post.</span> Calendar entries (short meeting notices, mostly from Lithuania) are hidden unless you tick the box above the feed.</p>
       </div>
+    </div>
+    <div class="box" id="topicbox" hidden>
+      <h3>Topics</h3>
+      <div class="in"><ul class="comms" id="topics"></ul></div>
     </div>
     <div class="box">
       <h3>Post types</h3>
@@ -153,12 +167,13 @@ const ago=d=>{const s=(Date.now()-d)/1000;if(s<3600)return Math.max(1,Math.round
 const dayKey=d=>d.toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
 
 let posts=[],open=new Set();
-const st=Object.assign({country:null,types:Object.keys(TYPES),q:"",cal:false},window.claude?.hot?.data||{});
+const st=Object.assign({country:null,topic:null,types:Object.keys(TYPES),q:"",cal:false},window.claude?.hot?.data||{});
 window.claude?.hot?.snapshot?.(()=>st);
 
+const hasTopic=(p,t)=>!t||(p.topics||[]).includes(t);
 function visible(){
   const q=st.q.trim().toLowerCase();
-  let v=posts.filter(p=>(!st.country||p.country===st.country)&&st.types.includes(p.post_type)&&(st.cal||!p.is_calendar)&&(!q||p._hay.includes(q)));
+  let v=posts.filter(p=>(!st.country||p.country===st.country)&&hasTopic(p,st.topic)&&st.types.includes(p.post_type)&&(st.cal||!p.is_calendar)&&(!q||p._hay.includes(q)));
   v.sort((a,b)=>b._d-a._d);
   return v;
 }
@@ -190,6 +205,7 @@ function card(p,i){
       ${p.title_en&&!same(p.title,p.title_en)?`<p class="orig" lang="${esc(p.language||"")}">${esc(p.title)}</p>`:""}
       <a class="link" href="${esc(p.url)}" target="_blank" rel="noopener">${esc(dec(p.url))}</a>
       ${sumHtml(p)}
+      ${(p.topics||[]).length?`<div class="tp">${p.topics.map(x=>`<button data-p="${esc(x)}" aria-pressed="${st.topic===x}">${esc(x)}</button>`).join("")}</div>`:""}
       ${att}
       <div class="acts">
         ${p.attachments.length?`<button data-o="${i}">${isOpen?"Hide attachments":`${p.attachments.length} attachment${p.attachments.length>1?"s":""}`}</button>`:""}
@@ -235,10 +251,21 @@ function render(){
   const shown=posts.filter(p=>st.cal||!p.is_calendar);
   $("callab").textContent=`Show calendar entries (${posts.filter(p=>p.is_calendar).length})`;
   if($("q").value!==st.q)$("q").value=st.q;
-  const counts={};posts.forEach(p=>counts[p.country]=0);shown.forEach(p=>counts[p.country]=(counts[p.country]||0)+1);
+  const counts={};posts.forEach(p=>counts[p.country]=0);const inTopic=shown.filter(p=>hasTopic(p,st.topic));inTopic.forEach(p=>counts[p.country]++);
   const list=Object.entries(counts).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0]));
-  $("comms").innerHTML=`<li><button data-c="" aria-pressed="${!st.country}"><span class="av" style="background:var(--acc)">all</span>All countries<span class="n">${shown.length}</span></button></li>`+
+  $("comms").innerHTML=`<li><button data-c="" aria-pressed="${!st.country}"><span class="av" style="background:var(--acc)">all</span>All countries<span class="n">${inTopic.length}</span></button></li>`+
     list.map(([c,n])=>`<li><button data-c="${esc(c)}" aria-pressed="${st.country===c}"><span class="av" style="background:${colorOf(c)}">${esc(ISO[c]||"")}</span>${esc(c)}<span class="n">${n}</span></button></li>`).join("");
+  // each filter counts what the other one leaves
+  const inCountry=shown.filter(p=>!st.country||p.country===st.country),pc={};
+  shown.forEach(p=>(p.topics||[]).forEach(x=>pc[x]=0));inCountry.forEach(p=>(p.topics||[]).forEach(x=>pc[x]++));
+  const tl=Object.entries(pc).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0]));
+  $("topicbox").hidden=$("selp").hidden=!tl.length;
+  $("topics").innerHTML=`<li><button data-p="" aria-pressed="${!st.topic}">All topics<span class="n">${inCountry.length}</span></button></li>`+
+    tl.map(([x,n])=>`<li><button data-p="${esc(x)}" aria-pressed="${st.topic===x}">${esc(x)}<span class="n">${n}</span></button></li>`).join("");
+  const opts=(all,list,sel)=>`<option value="">${all}</option>`+[...list].sort((a,b)=>a[0].localeCompare(b[0])).map(([x,n])=>`<option value="${esc(x)}"${x===sel?" selected":""}>${esc(x)} (${n})</option>`).join("");
+  $("selc").innerHTML=opts("All countries",list,st.country);
+  $("selp").innerHTML=opts("All topics",tl,st.topic);
+  $("clear").hidden=!(st.country||st.topic||st.q||st.types.length<Object.keys(TYPES).length);
   const tc={};shown.forEach(p=>tc[p.post_type]=(tc[p.post_type]||0)+1);
   $("types").innerHTML=Object.entries(TYPES).filter(([k])=>tc[k]).map(([k,[l,c]])=>`<button data-t="${k}" aria-pressed="${st.types.includes(k)}" style="background:${c}">${esc(l)} ${tc[k]}</button>`).join("");
   const first=posts.length?new Date(Math.min(...posts.map(p=>p._d))):null;
@@ -247,8 +274,12 @@ function render(){
 document.addEventListener("click",e=>{
   const o=e.target.closest("[data-o]");if(o){const p=cur[+o.dataset.o];open.has(p.url)?open.delete(p.url):open.add(p.url);render();return}
   const c=e.target.closest("[data-c]");if(c){st.country=c.dataset.c||null;render();scrollTo({top:0});return}
+  const p=e.target.closest("[data-p]");if(p){st.topic=p.dataset.p===st.topic?null:p.dataset.p||null;render();scrollTo({top:0});return}
   const t=e.target.closest("[data-t]");if(t){const k=t.dataset.t;st.types=st.types.includes(k)?st.types.filter(x=>x!==k):[...st.types,k];render();return}
 });
+$("selc").addEventListener("change",e=>{st.country=e.target.value||null;render()});
+$("selp").addEventListener("change",e=>{st.topic=e.target.value||null;render()});
+$("clear").addEventListener("click",()=>{Object.assign(st,{country:null,topic:null,q:"",types:Object.keys(TYPES)});render()});
 $("cal").addEventListener("change",e=>{st.cal=e.target.checked;render()});
 let tm;$("q").addEventListener("input",e=>{clearTimeout(tm);tm=setTimeout(()=>{st.q=e.target.value;render()},150)});
 addEventListener("claude:export",e=>e.detail.setRows("#feed",visible().map(p=>({Date:p.published_at.slice(0,10),Country:p.country,Type:(TYPES[p.post_type]||[p.post_type])[0],Title:p.title,Link:p.url,Words:String(p.word_count),Excerpt:p.excerpt}))));
@@ -258,13 +289,13 @@ fetch("posts.json").then(async r=>{
   for(;;){const{done,value}=await rd.read();if(done)break;parts.push(value);got+=value.length;$("status").textContent=`Loading posts… ${(got/1024).toFixed(0)} KB`}
   const blob=new Blob(parts);return JSON.parse(await blob.text());
 }).then(d=>{
-  posts=d.filter(p=>TYPES[p.post_type]).map(p=>Object.assign(p,{_d:new Date(p.published_at),_hay:[p.title_en,p.summary_en,p.title,p.excerpt,p.country,p.organisation].join(" ").toLowerCase()}));
+  posts=d.filter(p=>TYPES[p.post_type]).map(p=>Object.assign(p,{_d:new Date(p.published_at),_hay:[(p.topics||[]).join(" "),p.title_en,p.summary_en,p.title,p.excerpt,p.country,p.organisation].join(" ").toLowerCase()}));
   fetch("meta.json",{cache:"no-cache"}).then(r=>r.json()).then(m=>{
     if(m.updated_at)$("upd").textContent=`, last checked ${new Date(m.updated_at).toLocaleString("en-GB",{day:"numeric",month:"long",year:"numeric",hour:"2-digit",minute:"2-digit"})}`;
     if(m.summaries&&m.summaries.on){
       english=m.summaries;
       $("q").placeholder="Search titles and summaries";
-      $("lang").textContent="English titles and summaries are written by AI (Claude) from the full post and can contain mistakes; follow the link to check the original. Pictures load directly from the chapters' own sites.";
+      $("lang").textContent="English titles, summaries and topics are written by AI (Claude) from the full post and can contain mistakes; follow the link to check the original. Pictures load directly from the chapters' own sites.";
       $("eng").innerHTML=english.error?`<strong>English summaries have stopped:</strong> ${esc(english.error)}. Posts waiting: ${english.waiting}.`:english.waiting?`Posts waiting for an English summary: ${english.waiting}.`:"Every post has an English version.";
       $("eng").hidden=false;
       render();

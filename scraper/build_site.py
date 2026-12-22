@@ -132,6 +132,7 @@ def main():
     for r in out:
         s = store["posts"].get(r["id"], {})
         r["title_en"], r["summary_en"], r["written_in"] = s.get("title"), s.get("summary"), s.get("language")
+        r["topics"] = s.get("topics", [])
         r["no_english"] = store["failed"].get(r["id"], {}).get("tries", 0) >= 3      # summarise.py has given up on it
     pictures = images.choose(out, images.load())       # addresses only, found by images.py
     for r in out:
