@@ -30,6 +30,11 @@ DROPPED = {"Finland", "Luxembourg", "Poland", "Ukraine"}
 SKIP_TYPES = {"job"}   # job adverts are not shown in the feed
 
 
+def web_link(u):
+    """Scraped links go on a public page: only ordinary web addresses, never javascript: or data: links."""
+    return bool(re.match(r"https?://[^\s/]", u or "", re.I))
+
+
 def trim(text, n=EXCERPT_CHARS):
     text = re.sub(r"\s+", " ", text or "").strip()
     if len(text) <= n:
@@ -117,7 +122,7 @@ def main():
         db.row_factory = sqlite3.Row
         for r in db.execute("SELECT * FROM posts"):
             r = dict(r)
-            if r["country"] in DROPPED:
+            if r["country"] in DROPPED or not web_link(r["url"]):
                 continue
             # the same story can turn up under a second address on a later run
             if r["id"] not in state and story_key(r) in known:
@@ -137,6 +142,7 @@ def main():
     pictures = images.choose(out, images.load())       # addresses only, found by images.py
     for r in out:
         r["image"] = pictures.get(r["id"])
+        r["attachments"] = [a for a in r["attachments"] if web_link(a)]
     summaries = {"on": bool(store["posts"]), "waiting": sum(not r["title_en"] and not r["no_english"] for r in out), "error": store["error"]}
     OUT.parent.mkdir(exist_ok=True)
     with open(OUT, "w", encoding="utf-8") as f:

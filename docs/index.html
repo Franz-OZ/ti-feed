@@ -197,7 +197,7 @@ document.addEventListener("load",e=>{const m=e.target;if(m.matches&&m.matches(".
 function card(p,i){
   const t=TYPES[p.post_type]||[p.post_type,"#46515e"];
   const isOpen=open.has(p.url);
-  const att=isOpen?`<div class="full"><p class="orig"><strong>Attachments</strong></p><div class="files">${p.attachments.map(a=>`<a class="btn" href="${esc(a)}" target="_blank" rel="noopener">${esc(fileName(a))}</a>`).join("")}</div></div>`:"";
+  const att=isOpen?`<div class="full"><p class="orig"><strong>Attachments</strong></p><div class="files">${p.attachments.filter(a=>/^https?:\/\//i.test(a)).map(a=>`<a class="btn" href="${esc(a)}" target="_blank" rel="noopener">${esc(fileName(a))}</a>`).join("")}</div></div>`:"";
   return `<article>
     <div class="body">
       <div class="meta"><span class="av" style="background:${colorOf(p.country)}">${esc(ISO[p.country]||p.country.slice(0,2))}</span>
@@ -298,7 +298,7 @@ fetch("posts.json",{cache:"no-cache"}).then(async r=>{
   for(;;){const{done,value}=await rd.read();if(done)break;parts.push(value);got+=value.length;if($("status"))$("status").textContent=`Loading posts… ${(got/1024).toFixed(0)} KB`}
   const blob=new Blob(parts);return JSON.parse(await blob.text());
 }).then(d=>{
-  posts=d.filter(p=>TYPES[p.post_type]).map(p=>Object.assign(p,{_d:new Date(p.published_at),_hay:[(p.topics||[]).join(" "),p.title_en,p.summary_en,p.title,p.excerpt,p.country,p.organisation].join(" ").toLowerCase()}));
+  posts=d.filter(p=>TYPES[p.post_type]&&/^https?:\/\//i.test(p.url)).map(p=>Object.assign(p,{_d:new Date(p.published_at),_hay:[(p.topics||[]).join(" "),p.title_en,p.summary_en,p.title,p.excerpt,p.country,p.organisation].join(" ").toLowerCase()}));
   fetch("meta.json",{cache:"no-cache"}).then(r=>r.json()).then(m=>{
     if(m.updated_at)$("upd").textContent=`, last checked ${new Date(m.updated_at).toLocaleString("en-GB",{day:"numeric",month:"long",year:"numeric",hour:"2-digit",minute:"2-digit"})}`;
     if(m.summaries&&m.summaries.on){

@@ -24,7 +24,7 @@ A GitHub Actions workflow (`.github/workflows/daily.yml`) runs both steps twice 
 ## Run locally
 
 ```bash
-python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
+python3 -m venv .venv && .venv/bin/pip install --require-hashes --only-binary :all: -r requirements.lock
 .venv/bin/python scraper/ti_scraper.py --days 14
 .venv/bin/python scraper/build_site.py
 python3 -m http.server --directory docs

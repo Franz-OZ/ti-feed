@@ -26,12 +26,16 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-python@v7
+      # actions and packages are pinned to exact versions, so a hijacked release can't reach the keys
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1   # v7
+        with:
+          persist-credentials: false      # only the Publish step gets write access
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0   # v7
         with:
           python-version: "3.12"
           cache: pip
-      - run: pip install -r requirements.txt
+          cache-dependency-path: requirements.lock
+      - run: pip install --require-hashes --only-binary :all: -r requirements.lock
 
       - name: Scrape chapter websites
         env:
@@ -54,7 +58,7 @@ jobs:
         id: archive
         if: vars.ARCHIVE == 'on'
         continue-on-error: true
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1   # v7
         with:
           repository: Franz-OZ/ti-feed-archive
           ssh-key: ${{ secrets.ARCHIVE_KEY }}
@@ -97,6 +101,7 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add docs/ data/     # .gitignore keeps the full article text out
           git diff --cached --quiet && exit 0
+          gh auth setup-git
           git commit -m "Feed update $(date -u +'%F %H:%M')"
           git pull --rebase
           git push
