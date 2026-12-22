@@ -285,7 +285,8 @@ $("cal").addEventListener("change",e=>{st.cal=e.target.checked;render()});
 let tm;$("q").addEventListener("input",e=>{clearTimeout(tm);tm=setTimeout(()=>{st.q=e.target.value;render()},150)});
 addEventListener("claude:export",e=>e.detail.setRows("#feed",visible().map(p=>({Date:p.published_at.slice(0,10),Country:p.country,Type:(TYPES[p.post_type]||[p.post_type])[0],Title:p.title,Link:p.url,Words:String(p.word_count),Excerpt:p.excerpt}))));
 
-fetch("posts.json").then(async r=>{
+// always ask for the newest posts: a saved copy can be older than the page
+fetch("posts.json",{cache:"no-cache"}).then(async r=>{
   const rd=r.body.getReader();const parts=[];let got=0;
   for(;;){const{done,value}=await rd.read();if(done)break;parts.push(value);got+=value.length;$("status").textContent=`Loading posts… ${(got/1024).toFixed(0)} KB`}
   const blob=new Blob(parts);return JSON.parse(await blob.text());
