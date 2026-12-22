@@ -55,17 +55,14 @@ h2{font-size:18px;line-height:1.3;margin:6px 0 6px;font-weight:600;overflow-wrap
 h2 a{text-decoration:none}h2 a:hover{text-decoration:underline}
 .flair{display:inline-block;font-size:12px;font-weight:600;padding:1px 8px;border-radius:10px;margin-right:6px;vertical-align:2px;color:#fff}
 .ex{color:var(--ink);opacity:.85;margin:0 0 6px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
-.acts{display:flex;flex-wrap:wrap;gap:2px;margin:0 -8px}
-.acts button,.acts a{font:inherit;font-size:13px;font-weight:600;color:var(--mute);background:none;border:0;padding:8px;border-radius:4px;text-decoration:none;cursor:pointer;min-height:40px;display:inline-flex;align-items:center}
-.acts button:hover,.acts a:hover{background:var(--rail)}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 2px}
+.files{display:flex;flex-wrap:wrap;gap:8px}
+.acts button,.btn{font:inherit;font-size:14px;font-weight:600;color:var(--ink);background:var(--rail);border:1px solid var(--line);padding:8px 14px;border-radius:20px;text-decoration:none;cursor:pointer;min-height:40px;max-width:100%;display:inline-flex;align-items:center;overflow-wrap:anywhere}
+.acts button:hover,.btn:hover{border-color:var(--hover)}
+.btn.main{background:#0b5cad;border-color:#0b5cad;color:#fff}.btn.main:hover{background:#094a8c}
 .full{border-top:1px solid var(--line);margin:4px 0 8px;padding-top:10px;max-width:70ch}
 .full p{margin:0 0 12px;overflow-wrap:anywhere}
-.full ul{padding-left:18px;font-size:14px}
-.full li a{overflow-wrap:anywhere}
 .tags{font-size:12px;color:var(--mute);margin-bottom:10px}
-.link{display:block;font-size:13px;color:#0079d3;overflow-wrap:anywhere;margin:-2px 0 6px;text-decoration:none}
-.link:hover{text-decoration:underline}
-:root[data-theme=dark] .link{color:#6cb6ff}@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .link{color:#6cb6ff}}
 .sum{margin:0 0 6px;overflow-wrap:anywhere}
 .orig{font-size:14px;color:var(--mute);margin:0 0 8px;overflow-wrap:anywhere}
 .ai{font-size:12px;color:var(--mute);margin:0 0 6px}
@@ -167,7 +164,8 @@ const TYPES={news:["News","#0079d3"],press_release:["Press release","#e0115f"],p
 const PAL=["#0079d3","#e0115f","#7a3ff2","#ff6314","#0a8f5a","#46515e","#c2185b","#00838f","#8a6d00","#5c6bc0"];
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const dec=u=>{try{return decodeURI(u)}catch(e){return u}};
+// "…/2026/12/Lobbying_report-final.pdf" is shown as "Lobbying report-final.pdf"
+const fileName=u=>{const f=u.split(/[?#]/)[0].split("/").filter(Boolean).pop()||u;let n=f;try{n=decodeURIComponent(f)}catch(e){}return n.replace(/_+/g," ").trim()||u};
 const colorOf=c=>{let h=0;for(const ch of c)h=(h*31+ch.charCodeAt(0))>>>0;return PAL[h%PAL.length]};
 const ago=d=>{const s=(Date.now()-d)/1000;if(s<3600)return Math.max(1,Math.round(s/60))+"m ago";if(s<86400)return Math.round(s/3600)+"h ago";const dd=Math.round(s/86400);return dd<30?dd+"d ago":Math.round(dd/30)+"mo ago"};
 const dayKey=d=>d.toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
@@ -199,7 +197,7 @@ document.addEventListener("load",e=>{const m=e.target;if(m.matches&&m.matches(".
 function card(p,i){
   const t=TYPES[p.post_type]||[p.post_type,"#46515e"];
   const isOpen=open.has(p.url);
-  const att=isOpen?`<div class="full"><p class="orig"><strong>Attachments</strong></p><ul>${p.attachments.map(a=>`<li><a class="link" href="${esc(a)}" target="_blank" rel="noopener">${esc(dec(a))}</a></li>`).join("")}</ul></div>`:"";
+  const att=isOpen?`<div class="full"><p class="orig"><strong>Attachments</strong></p><div class="files">${p.attachments.map(a=>`<a class="btn" href="${esc(a)}" target="_blank" rel="noopener">${esc(fileName(a))}</a>`).join("")}</div></div>`:"";
   return `<article>
     <div class="body">
       <div class="meta"><span class="av" style="background:${colorOf(p.country)}">${esc(ISO[p.country]||p.country.slice(0,2))}</span>
@@ -209,14 +207,13 @@ function card(p,i){
       ${/^https:\/\//.test(p.image||"")&&!badImg.has(p.image)?`<a class="thumb" href="${esc(p.url)}" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="${esc(p.image)}" alt="" loading="lazy" decoding="async"></a>`:""}
       <h2><span class="flair" style="background:${t[1]}">${esc(t[0])}</span><a href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.title_en||p.title||"(untitled)")}</a></h2>
       ${p.title_en&&!same(p.title,p.title_en)?`<p class="orig" lang="${esc(p.language||"")}">${esc(p.title)}</p>`:""}
-      <a class="link" href="${esc(p.url)}" target="_blank" rel="noopener">${esc(dec(p.url))}</a>
       ${sumHtml(p)}
       ${(p.topics||[]).length?`<div class="tp">${p.topics.map(x=>`<button data-p="${esc(x)}" aria-pressed="${st.topic===x}">${esc(x)}</button>`).join("")}</div>`:""}
       ${att}
       <div class="acts">
+        <a class="btn main" href="${esc(p.url)}" target="_blank" rel="noopener">Read on ${esc(p.site.replace(/^www\./,""))} ↗</a>
         ${p.attachments.length?`<button data-o="${i}">${isOpen?"Hide attachments":`${p.attachments.length} attachment${p.attachments.length>1?"s":""}`}</button>`:""}
-        <a href="${esc(p.url)}" target="_blank" rel="noopener">Read on ${esc(p.site)} ↗</a>
-      </div>
+        </div>
     </div></article>`;
 }
 const STATE={ok:"Scraped",partial:"Partly scraped",failed:"Not scraped"};
