@@ -5,6 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>TI chapters feed</title>
 <meta name="description" content="A daily-updated feed of posts from Transparency International chapter websites across the EU, candidate countries and the Western Balkans, with excerpts and links to the originals.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="theme-color" content="#0b1f4b">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="TI feed">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -286,9 +292,13 @@ let tm;$("q").addEventListener("input",e=>{clearTimeout(tm);tm=setTimeout(()=>{s
 addEventListener("claude:export",e=>e.detail.setRows("#feed",visible().map(p=>({Date:p.published_at.slice(0,10),Country:p.country,Type:(TYPES[p.post_type]||[p.post_type])[0],Title:p.title,Link:p.url,Words:String(p.word_count),Excerpt:p.excerpt}))));
 
 // always ask for the newest posts: a saved copy can be older than the page
+let loadedAt=0;
+function load(){
+loadedAt=Date.now();
 fetch("posts.json",{cache:"no-cache"}).then(async r=>{
+  if(!r.ok)throw new Error("the site answered "+r.status);
   const rd=r.body.getReader();const parts=[];let got=0;
-  for(;;){const{done,value}=await rd.read();if(done)break;parts.push(value);got+=value.length;$("status").textContent=`Loading posts… ${(got/1024).toFixed(0)} KB`}
+  for(;;){const{done,value}=await rd.read();if(done)break;parts.push(value);got+=value.length;if($("status"))$("status").textContent=`Loading posts… ${(got/1024).toFixed(0)} KB`}
   const blob=new Blob(parts);return JSON.parse(await blob.text());
 }).then(d=>{
   posts=d.filter(p=>TYPES[p.post_type]).map(p=>Object.assign(p,{_d:new Date(p.published_at),_hay:[(p.topics||[]).join(" "),p.title_en,p.summary_en,p.title,p.excerpt,p.country,p.organisation].join(" ").toLowerCase()}));
@@ -305,7 +315,14 @@ fetch("posts.json",{cache:"no-cache"}).then(async r=>{
   }).catch(()=>{});
   fetch("status.json",{cache:"no-cache"}).then(r=>r.json()).then(health).catch(()=>{$("hbody").innerHTML=`<p class="note">Site status isn't available right now.</p>`});
   render();
-}).catch(err=>{$("feed").innerHTML=`<div class="empty">Couldn't load the posts: ${esc(err.message)}</div>`});
+}).catch(err=>{
+  loadedAt=0;      // try again the next time the page is opened
+  if(!posts.length)$("feed").innerHTML=`<div class="empty">Couldn't load the posts: ${esc(err.message)}</div>`;
+});
+}
+load();
+// an app on a phone's home screen stays open in the background: fetch new posts when it is opened again
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&Date.now()-loadedAt>15*60e3)load()});
 }
 </script>
 </body>
