@@ -1,12 +1,12 @@
 {
- "run_at": "2026-12-22T00:28:02+00:00",
+ "run_at": "2026-12-22T00:41:04+00:00",
  "sites": {
   "Austria": {
    "site": "ti-austria.at",
    "state": "ok",
    "problems": [],
    "failed_runs": 0,
-   "last_ok": "2026-12-22T00:28:02+00:00",
+   "last_ok": "2026-12-22T00:41:04+00:00",
    "new_posts": 0,
    "history": [
     {
@@ -39,6 +39,10 @@
     },
     {
      "at": "2026-12-22T00:28:02+00:00",
+     "state": "ok"
+    },
+    {
+     "at": "2026-12-22T00:41:04+00:00",
      "state": "ok"
     }
    ],
@@ -50,7 +54,7 @@
    "state": "ok",
    "problems": [],
    "failed_runs": 0,
-   "last_ok": "2026-12-22T00:28:02+00:00",
+   "last_ok": "2026-12-22T00:41:04+00:00",
    "new_posts": 0,
    "history": [
     {
@@ -83,6 +87,10 @@
     },
     {
      "at": "2026-12-22T00:28:02+00:00",
+     "state": "ok"
+    },
+    {
+     "at": "2026-12-22T00:41:04+00:00",
      "state": "ok"
     }
    ],
@@ -94,7 +102,7 @@
    "state": "ok",
    "problems": [],
    "failed_runs": 0,
-   "last_ok": "2026-12-22T00:28:02+00:00",
+   "last_ok": "2026-12-22T00:41:04+00:00",
    "new_posts": 0,
    "history": [
     {
@@ -127,6 +135,10 @@
     },
     {
      "at": "2026-12-22T00:28:02+00:00",
+     "state": "ok"
+    },
+    {
+     "at": "2026-12-22T00:41:04+00:00",
      "state": "ok"
     }
    ],
@@ -139,7 +151,7 @@
    "problems": [
     "news feed unavailable (HTTP 403)"
    ],
-   "failed_runs": 2,
+   "failed_runs": 3,
    "last_ok": "2026-12-21T23:43:40+00:00",
    "new_posts": 0,
    "history": [
@@ -173,6 +185,10 @@
     },
     {
      "at": "2026-12-22T00:28:02+00:00",
+     "state": "failed"
+    },
+    {
+     "at": "2026-12-22T00:41:04+00:00",
      "state": "failed"
     }
    ],
@@ -191,7 +207,7 @@
     "section 'antikorupcija' unavailable (timed out)",
     "section 'javnost' unavailable (timed out)"
    ],
-   "failed_runs": 2,
+   "failed_runs": 3,
    "last_ok": "2026-12-21T23:43:40+00:00",
    "new_posts": 0,
    "history": [
@@ -226,6 +242,10 @@
     {
      "at": "2026-12-22T00:28:02+00:00",
      "state": "failed"
+    },
+    {
+     "at": "2026-12-22T00:41:04+00:00",
+     "state": "failed"
     }
    ],
    "last_post": null,
@@ -236,7 +256,7 @@
    "state": "ok",
    "problems": [],
    "failed_runs": 0,
-   "last_ok": "2026-12-22T00:28:02+00:00",
+   "last_ok": "2026-12-22T00:41:04+00:00",
    "new_posts": 0,
    "history": [
     {
@@ -270,6 +290,10 @@
     {
      "at": "2026-12-22T00:28:02+00:00",
      "state": "ok"
+    },
+    {
+     "at": "2026-12-22T00:41:04+00:00",
+     "state": "ok"
     }
    ],
    "last_post": "2026-12-15",
@@ -280,7 +304,7 @@
    "state": "ok",
    "problems": [],
    "failed_runs": 0,
-   "last_ok": "2026-12-22T00:28:02+00:00",
+   "last_ok": "2026-12-22T00:41:04+00:00",
    "new_posts": 0,
    "history": [
     {
@@ -314,6 +338,10 @@
     {
      "at": "2026-12-22T00:28:02+00:00",
      "state": "ok"
+    },
+    {
+     "at": "2026-12-22T00:41:04+00:00",
+     "state": "ok"
     }
    ],
    "last_post": "2026-12-15",
@@ -324,7 +352,7 @@
    "state": "ok",
    "problems": [],
    "failed_runs": 0,
-   "last_ok": "2026-12-22T00:28:02+00:00",
+   "last_ok": "2026-12-22T00:41:04+00:00",
    "new_posts": 0,
    "history": [
     {
@@ -357,6 +385,10 @@
     },
     {
      "at": "2026-12-22T00:28:02+00:00",
+     "state": "ok"
+    },
+    {
+     "at": "2026-12-22T00:41:04+00:00",
      "state": "ok"
     }
    ],
@@ -368,7 +400,7 @@
    "state": "ok",
    "problems": [],
    "failed_runs": 0,
-   "last_ok": "2026-12-22T00:28:02+00:00",
+   "last_ok": "2026-12-22T00:41:04+00:00",
    "new_posts": 0,
    "history": [
     {
@@ -401,6 +433,10 @@
     },
     {
      "at": "2026-12-22T00:28:02+00:00",
+     "state": "ok"
+    },
+    {
+     "at": "2026-12-22T00:41:04+00:00",
      "state": "ok"
     }
    ],
@@ -412,7 +448,7 @@
    "state": "ok",
    "problems": [],
    "failed_runs": 0,
-   "last_ok": "2026-12-22T00:28:02+00:00",
+   "last_ok": "2026-12-22T00:41:04+00:00",
    "new_posts": 0,
    "history": [
     {
@@ -445,6 +481,10 @@
     },
     {
      "at": "2026-12-22T00:28:02+00:00",
+     "state": "ok"
+    },
+    {
+     "at": "2026-12-22T00:41:04+00:00",
      "state": "ok"
     }
    ],
@@ -456,7 +496,7 @@
    "state": "ok",
    "problems": [],
    "failed_runs": 0,
-   "last_ok": "2026-12-22T00:28:02+00:00",
+   "last_ok": "2026-12-22T00:41:04+00:00",
    "new_posts": 0,
    "history": [
     {
@@ -489,6 +529,10 @@
     },
     {
      "at": "2026-12-22T00:28:02+00:00",
+     "state": "ok"
+    },
+    {
+     "at": "2026-12-22T00:41:04+00:00",
      "state": "ok"
     }
    ],
@@ -502,7 +546,7 @@
     "list of post sections unavailable (HTTP 403)",
     "section 'posts' unavailable (HTTP 403)"
    ],
-   "failed_runs": 2,
+   "failed_runs": 3,
    "last_ok": "2026-12-21T23:43:40+00:00",
    "new_posts": 0,
    "history": [
@@ -536,6 +580,10 @@
     },
     {
      "at": "2026-12-22T00:28:02+00:00",
+     "state": "failed"
+    },
+    {
+     "at": "2026-12-22T00:41:04+00:00",
      "state": "failed"
     }
    ],
@@ -550,7 +598,7 @@
     "news page / unavailable (HTTP 403)",
     "no post links found on the news page (layout changed or access blocked)"
    ],
-   "failed_runs": 2,
+   "failed_runs": 3,
    "last_ok": "2026-12-21T23:43:40+00:00",
    "new_posts": 0,
    "history": [
@@ -585,6 +633,10 @@
     {
      "at": "2026-12-22T00:28:02+00:00",
      "state": "failed"
+    },
+    {
+     "at": "2026-12-22T00:41:04+00:00",
+     "state": "failed"
     }
    ],
    "last_post": "2026-12-18",
@@ -595,7 +647,7 @@
    "state": "ok",
    "problems": [],
    "failed_runs": 0,
-   "last_ok": "2026-12-22T00:28:02+00:00",
+   "last_ok": "2026-12-22T00:41:04+00:00",
    "new_posts": 0,
    "history": [
     {
@@ -628,6 +680,10 @@
     },
     {
      "at": "2026-12-22T00:28:02+00:00",
+     "state": "ok"
+    },
+    {
+     "at": "2026-12-22T00:41:04+00:00",
      "state": "ok"
     }
    ],
@@ -643,7 +699,7 @@
     "news page /informati/blog unavailable (timed out)",
     "no post links found on the news page (layout changed or access blocked)"
    ],
-   "failed_runs": 2,
+   "failed_runs": 3,
    "last_ok": "2026-12-21T23:43:40+00:00",
    "new_posts": 0,
    "history": [
@@ -678,6 +734,10 @@
     {
      "at": "2026-12-22T00:28:02+00:00",
      "state": "failed"
+    },
+    {
+     "at": "2026-12-22T00:41:04+00:00",
+     "state": "failed"
     }
    ],
    "last_post": "2026-12-18",
@@ -688,7 +748,7 @@
    "state": "ok",
    "problems": [],
    "failed_runs": 0,
-   "last_ok": "2026-12-22T00:28:02+00:00",
+   "last_ok": "2026-12-22T00:41:04+00:00",
    "new_posts": 0,
    "history": [
     {
@@ -721,6 +781,10 @@
     },
     {
      "at": "2026-12-22T00:28:02+00:00",
+     "state": "ok"
+    },
+    {
+     "at": "2026-12-22T00:41:04+00:00",
      "state": "ok"
     }
    ],
@@ -732,7 +796,7 @@
    "state": "ok",
    "problems": [],
    "failed_runs": 0,
-   "last_ok": "2026-12-22T00:28:02+00:00",
+   "last_ok": "2026-12-22T00:41:04+00:00",
    "new_posts": 0,
    "history": [
     {
@@ -765,6 +829,10 @@
     },
     {
      "at": "2026-12-22T00:28:02+00:00",
+     "state": "ok"
+    },
+    {
+     "at": "2026-12-22T00:41:04+00:00",
      "state": "ok"
     }
    ],
@@ -776,7 +844,7 @@
    "state": "ok",
    "problems": [],
    "failed_runs": 0,
-   "last_ok": "2026-12-22T00:28:02+00:00",
+   "last_ok": "2026-12-22T00:41:04+00:00",
    "new_posts": 0,
    "history": [
     {
@@ -809,6 +877,10 @@
     },
     {
      "at": "2026-12-22T00:28:02+00:00",
+     "state": "ok"
+    },
+    {
+     "at": "2026-12-22T00:41:04+00:00",
      "state": "ok"
     }
    ],
@@ -820,7 +892,7 @@
    "state": "ok",
    "problems": [],
    "failed_runs": 0,
-   "last_ok": "2026-12-22T00:28:02+00:00",
+   "last_ok": "2026-12-22T00:41:04+00:00",
    "new_posts": 0,
    "history": [
     {
@@ -853,6 +925,10 @@
     },
     {
      "at": "2026-12-22T00:28:02+00:00",
+     "state": "ok"
+    },
+    {
+     "at": "2026-12-22T00:41:04+00:00",
      "state": "ok"
     }
    ],
@@ -864,7 +940,7 @@
    "state": "ok",
    "problems": [],
    "failed_runs": 0,
-   "last_ok": "2026-12-22T00:28:02+00:00",
+   "last_ok": "2026-12-22T00:41:04+00:00",
    "new_posts": 0,
    "history": [
     {
@@ -897,6 +973,10 @@
     },
     {
      "at": "2026-12-22T00:28:02+00:00",
+     "state": "ok"
+    },
+    {
+     "at": "2026-12-22T00:41:04+00:00",
      "state": "ok"
     }
    ],
@@ -908,7 +988,7 @@
    "state": "ok",
    "problems": [],
    "failed_runs": 0,
-   "last_ok": "2026-12-22T00:28:02+00:00",
+   "last_ok": "2026-12-22T00:41:04+00:00",
    "new_posts": 0,
    "history": [
     {
@@ -941,6 +1021,10 @@
     },
     {
      "at": "2026-12-22T00:28:02+00:00",
+     "state": "ok"
+    },
+    {
+     "at": "2026-12-22T00:41:04+00:00",
      "state": "ok"
     }
    ],
@@ -952,7 +1036,7 @@
    "state": "ok",
    "problems": [],
    "failed_runs": 0,
-   "last_ok": "2026-12-22T00:28:02+00:00",
+   "last_ok": "2026-12-22T00:41:04+00:00",
    "new_posts": 0,
    "history": [
     {
@@ -985,6 +1069,10 @@
     },
     {
      "at": "2026-12-22T00:28:02+00:00",
+     "state": "ok"
+    },
+    {
+     "at": "2026-12-22T00:41:04+00:00",
      "state": "ok"
     }
    ],
@@ -998,7 +1086,7 @@
     "list of post sections unavailable (HTTP 403)",
     "section 'posts' unavailable (HTTP 403)"
    ],
-   "failed_runs": 2,
+   "failed_runs": 3,
    "last_ok": "2026-12-21T23:43:40+00:00",
    "new_posts": 0,
    "history": [
@@ -1033,6 +1121,10 @@
     {
      "at": "2026-12-22T00:28:02+00:00",
      "state": "failed"
+    },
+    {
+     "at": "2026-12-22T00:41:04+00:00",
+     "state": "failed"
     }
    ],
    "last_post": "2026-12-16",
@@ -1043,7 +1135,7 @@
    "state": "ok",
    "problems": [],
    "failed_runs": 0,
-   "last_ok": "2026-12-22T00:28:02+00:00",
+   "last_ok": "2026-12-22T00:41:04+00:00",
    "new_posts": 0,
    "history": [
     {
@@ -1076,6 +1168,10 @@
     },
     {
      "at": "2026-12-22T00:28:02+00:00",
+     "state": "ok"
+    },
+    {
+     "at": "2026-12-22T00:41:04+00:00",
      "state": "ok"
     }
    ],
@@ -1087,7 +1183,7 @@
    "state": "ok",
    "problems": [],
    "failed_runs": 0,
-   "last_ok": "2026-12-22T00:28:02+00:00",
+   "last_ok": "2026-12-22T00:41:04+00:00",
    "new_posts": 0,
    "history": [
     {
@@ -1120,6 +1216,10 @@
     },
     {
      "at": "2026-12-22T00:28:02+00:00",
+     "state": "ok"
+    },
+    {
+     "at": "2026-12-22T00:41:04+00:00",
      "state": "ok"
     }
    ],
@@ -1132,7 +1232,7 @@
    "problems": [
     "no post links found on the news page (layout changed or access blocked)"
    ],
-   "failed_runs": 2,
+   "failed_runs": 3,
    "last_ok": "2026-12-21T23:43:40+00:00",
    "new_posts": 0,
    "history": [
@@ -1167,6 +1267,10 @@
     {
      "at": "2026-12-22T00:28:02+00:00",
      "state": "failed"
+    },
+    {
+     "at": "2026-12-22T00:41:04+00:00",
+     "state": "failed"
     }
    ],
    "last_post": "2026-12-21",
@@ -1177,7 +1281,7 @@
    "state": "ok",
    "problems": [],
    "failed_runs": 0,
-   "last_ok": "2026-12-22T00:28:02+00:00",
+   "last_ok": "2026-12-22T00:41:04+00:00",
    "new_posts": 0,
    "history": [
     {
@@ -1210,6 +1314,10 @@
     },
     {
      "at": "2026-12-22T00:28:02+00:00",
+     "state": "ok"
+    },
+    {
+     "at": "2026-12-22T00:41:04+00:00",
      "state": "ok"
     }
    ],
@@ -1223,7 +1331,7 @@
     "news page /novice/ unavailable (HTTP 403)",
     "no post links found on the news page (layout changed or access blocked)"
    ],
-   "failed_runs": 2,
+   "failed_runs": 3,
    "last_ok": "2026-12-21T23:43:40+00:00",
    "new_posts": 0,
    "history": [
@@ -1257,6 +1365,10 @@
     },
     {
      "at": "2026-12-22T00:28:02+00:00",
+     "state": "failed"
+    },
+    {
+     "at": "2026-12-22T00:41:04+00:00",
      "state": "failed"
     }
    ],
@@ -1270,7 +1382,7 @@
     "list of post sections unavailable (HTTP 403)",
     "section 'posts' unavailable (HTTP 403)"
    ],
-   "failed_runs": 2,
+   "failed_runs": 3,
    "last_ok": "2026-12-21T23:43:40+00:00",
    "new_posts": 0,
    "history": [
@@ -1305,6 +1417,10 @@
     {
      "at": "2026-12-22T00:28:02+00:00",
      "state": "failed"
+    },
+    {
+     "at": "2026-12-22T00:41:04+00:00",
+     "state": "failed"
     }
    ],
    "last_post": "2026-12-18",
@@ -1315,7 +1431,7 @@
    "state": "ok",
    "problems": [],
    "failed_runs": 0,
-   "last_ok": "2026-12-22T00:28:02+00:00",
+   "last_ok": "2026-12-22T00:41:04+00:00",
    "new_posts": 0,
    "history": [
     {
@@ -1349,6 +1465,10 @@
     {
      "at": "2026-12-22T00:28:02+00:00",
      "state": "ok"
+    },
+    {
+     "at": "2026-12-22T00:41:04+00:00",
+     "state": "ok"
     }
    ],
    "last_post": "2026-12-21",
@@ -1359,7 +1479,7 @@
    "state": "ok",
    "problems": [],
    "failed_runs": 0,
-   "last_ok": "2026-12-22T00:28:02+00:00",
+   "last_ok": "2026-12-22T00:41:04+00:00",
    "new_posts": 0,
    "history": [
     {
@@ -1392,6 +1512,10 @@
     },
     {
      "at": "2026-12-22T00:28:02+00:00",
+     "state": "ok"
+    },
+    {
+     "at": "2026-12-22T00:41:04+00:00",
      "state": "ok"
     }
    ],
