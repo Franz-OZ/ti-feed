@@ -1,5 +1,5 @@
 {
-  "_doc": "One entry per site. 'methods' are tried in order and their results merged. wp = WordPress REST API (types: list of rest_base, or 'auto'); rss = feed URLs; sitemap = sitemap URLs (uses <lastmod>); listing = HTML news index pages + regex for article links. 'ignore_status' parses the body even on HTTP errors (Serbia).",
+  "_doc": "One entry per site. 'methods' are tried in order and their results merged. wp = WordPress REST API (types: list of rest_base, or 'auto'); rss = feed URLs; sitemap = sitemap URLs (uses <lastmod>); listing = HTML news index pages + regex for article links. press = European Commission press service (search terms; only items about the rule of law are kept, see on_topic in textrules.py). 'ignore_status' parses the body even on HTTP errors (Serbia).",
   "sites": {
     "Austria": {
       "base": "https://ti-austria.at",
@@ -284,6 +284,41 @@
       "base": "https://seffaflik.org",
       "methods": {
         "wp": "auto"
+      }
+    },
+    "European Commission": {
+      "organisation": "European Commission", "group": "EU sources",
+      "base": "https://ec.europa.eu/commission/presscorner", "no_embed": true, "on_topic_only": true,
+      "methods": {
+        "press": {
+          "terms": ["rule of law", "corruption", "judicial independence", "media freedom"],
+          "skip_types": ["MEX", "CLDR", "WM"]
+        },
+        "rss": [
+          "https://commission.europa.eu/node/33506/rss_en"
+        ]
+      }
+    },
+    "Liberties": {
+      "organisation": "Civil Liberties Union for Europe", "group": "EU sources",
+      "base": "https://www.liberties.eu/en", "date_selector": "time.text-xs[datetime]",
+      "methods": {
+        "listing": {
+          "urls": [
+            "https://www.liberties.eu/en/stories"
+          ],
+          "pattern": "^https://www\\.liberties\\.eu/en/stories/[^/?#]+/\\d+$"
+        }
+      }
+    },
+    "TI EU": {
+      "organisation": "Transparency International EU", "group": "EU sources",
+      "base": "https://transparency.eu",
+      "methods": {
+        "wp": [
+          "posts",
+          "publication"
+        ]
       }
     }
   }

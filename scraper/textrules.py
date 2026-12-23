@@ -20,7 +20,7 @@ LABELS = {
 }
 # Unmistakable words in a title. Order matters: the first match wins.
 TITLES = [
-    ("job", r"job (offer|opening|opportunity|vacancy|advert)s?|vacancy (notice|announcement)|(we are|we're|is|now) hiring|call for interns|internship (offer|opportunity|position|program(me)?)s?|stellen(angebot|ausschreibung)|vacature|offre d.emploi|offre de stage|oferta de empleo|álláshirdetés|állásajánlat|iş ilanı|konkurs za posao|natječaj za radno mjesto|oglas za posao"),
+    ("job", r"job (offer|opening|opportunity|vacancy|advert)s?|vacancy (notice|announcement)|(we are|we're|is|now) hiring|call for interns|internship (offer|opportunity|position|program(me)?)s?|stellen(angebot|ausschreibung)|vacature|offre d.emploi|offre de stage|oferta de empleo|álláshirdetés|állásajánlat|iş ilanı|traineeships?|konkurs za posao|natječaj za radno mjesto|oglas za posao"),
     ("press_release", r"press release|pressemitteilung|pressmeddelande|pressemeddelelse|persbericht|comunicato stampa|communiqué( de presse)?|comunicado|comunicat de pres[aă]|saopštenje|priopćenje|sajtóközlemény|tisková zpráva|tlačová správa|δελτίο τύπου(?=\b|_)|соопштение"),
     ("media", r"podcast|^(film|video|watch):"),
     ("opinion", r"interview|intervju|op-ed|kommentar|kommentár"),
@@ -49,6 +49,18 @@ def classify(source, categories, path, title, text=""):
     if TI_EVENT_DATE.search((text or "")[:600]):
         return "event"
     return "news"
+
+
+# What the feed takes from a source that writes about everything (the European Commission).
+CORE = re.compile(r"rule[- ]of[- ]law|corruption|judicial (?:independence|reform|system)|independen\w+ (?:of )?(?:the )?judiciary|judiciary|"
+                  r"media (?:freedom|pluralism)|press freedom|SLAPP|checks and balances|conditionality regulation|Article 7(?: TEU|\(1\)| procedure)|civic space", re.I)
+HEADLINE = re.compile(CORE.pattern + r"|whistle-?blow|democracy shield|civil society", re.I)
+
+
+def on_topic(headline, text=""):
+    """About the rule of law: the headline says so, or the text keeps coming back to it (3 mentions per 1,000 words)."""
+    hits = len(CORE.findall(text or ""))
+    return bool(HEADLINE.search(headline or "")) or (hits >= 3 and hits * 1000 >= 3 * len(text.split()))
 
 
 def is_calendar(source, url):

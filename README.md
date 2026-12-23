@@ -1,6 +1,6 @@
 # TI chapters feed
 
-A daily-updated feed of posts from Transparency International chapter websites in the EU, EU candidate countries and the Western Balkans.
+A daily-updated feed of posts from Transparency International chapter websites in the EU, EU candidate countries and the Western Balkans, plus three EU-level sources: the European Commission, Liberties and TI EU.
 
 **Site:** https://franz-oz.github.io/ti-feed/
 
@@ -12,6 +12,8 @@ A daily-updated feed of posts from Transparency International chapter websites i
 4. `docs/index.html` shows the feed, newest first, filterable by country and post type.
 
 A GitHub Actions workflow (`.github/workflows/daily.yml`) runs both steps twice a day, at 05:30 and 16:30 UTC, commits `docs/` and redeploys GitHub Pages. Each run looks back 14 days, so posts are still picked up after a site or the job has been down for a while. Pages that earlier runs have already read are not opened again (`data/seen_pages.json` lists them), which keeps a run to a few minutes.
+
+**EU-level sources:** entries in `sites.json` with their own `organisation` and `"group": "EU sources"` are not national chapters. Their posts have a light blue background. The Commission publishes far more than fits here, so `ti_scraper.py` searches its press service and keeps only items about the rule of law or corruption, by the rule in `on_topic()` (`textrules.py`): the headline says so, or the text mentions it at least 3 times per 1,000 words. Items it leaves out are marked `off_topic` in `data/seen_pages.json`; after changing the rule, remove those entries to have recent items checked again. Everything from Liberties' stories page and TI EU is kept.
 
 **Pictures:** `scraper/images.py` opens each new post's page once and notes the address of its preview image, or else the first picture in the article, in `data/images.json`. No picture is stored: readers' browsers load it from the chapter's site, and the card closes the gap if that fails.
 

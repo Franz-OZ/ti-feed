@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Collect recent posts from Transparency International chapter websites.
+"""Collect recent posts from Transparency International chapter websites and a few EU-level sources.
 
 Usage:  .venv/bin/python scraper/ti_scraper.py [--days 14] [--only Country,Country]
 
 Each site in sites.json is read through its WordPress REST API, RSS feed, sitemap
-or HTML news listing (merged and de-duplicated). Every post published in the
+HTML news listing or the Commission's press service (merged and de-duplicated). Every post published in the
 window is stored in data/ti_posts.db (SQLite) and exported to data/ti_posts.jsonl
 and data/ti_posts.csv.
 """
@@ -19,7 +19,7 @@ import feedparser, requests, trafilatura
 from bs4 import BeautifulSoup
 from dateutil import parser as dparser
 
-from textrules import classify, clean_excerpt, clean_title, full_text, strip_shortcodes
+from textrules import classify, clean_excerpt, clean_title, full_text, on_topic, strip_shortcodes
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "data"
@@ -38,6 +38,9 @@ MAX_LISTING_LINKS = 60
 GIVE_UP_AFTER = 3            # unanswered requests in a row
 SITE_BUDGET = 25 * 60        # seconds
 
+PRESS = "https://ec.europa.eu/commission/presscorner"
+PRESS_TYPES = {"IP": "press_release", "JP": "press_release", "STATEMENT": "press_release", "INF": "press_release", "FS": "publication"}
+
 # ---------------------------------------------------------------- helpers
 
 def norm_url(u):
@@ -45,6 +48,9 @@ def norm_url(u):
     q = [(k, v) for k, v in parse_qsl(p.query) if not k.lower().startswith(("utm_", "fbclid", "gclid"))]
     path = p.path.rstrip("/") or "/"
     return urlunparse((p.scheme.lower(), p.netloc.lower().removeprefix("www."), path, "", urlencode(q), ""))
+
+def post_id(u):
+    return hashlib.sha1(norm_url(u).encode()).hexdigest()[:16]
 
 def to_dt(v):
     if not v:
@@ -236,6 +242,9 @@ class Site:
                 d = to_dt(e.get("published_parsed") or e.get("updated_parsed") or e.get("published"))
                 if d and d < self.since:
                     continue
+                if self.cfg.get("on_topic_only") and ("/presscorner/" in e.get("link", "")      # press items come from press()
+                                                      or not on_topic(html_to_text(e.get("title", "") + " " + e.get("summary", "")))):
+                    continue
                 content = (e.get("content") or [{}])[0].get("value", "") if e.get("content") else ""
                 self.add(e.get("link", ""), title=html_to_text(e.get("title", "")), published_at=d,
                          categories=[t.get("term") for t in e.get("tags", []) if t.get("term")],
@@ -243,6 +252,51 @@ class Site:
                          content_html=content, method="rss", source_type="feed")
                 n += 1
         self.log.append(f"rss: {n}")
+
+    # --- European Commission press service: search it, then read each hit to see whether it is really about the rule of law
+    def press_doc(self, url):
+        ref = url.rstrip("/").rsplit("/", 1)[-1].upper().replace("_", "/")
+        r = self.get(f"{PRESS}/api/documents?{urlencode({'reference': ref, 'language': 'en'})}")
+        try:
+            return r.json()["docuLanguageResource"] if r is not None else None
+        except (ValueError, KeyError, TypeError):
+            return None
+
+    def press(self, cfg):
+        found, today = {}, datetime.now(timezone.utc).date().isoformat()
+        for term in cfg["terms"]:
+            r = self.get(f"{PRESS}/api/search?{urlencode({'language': 'en', 'text': term, 'pagesize': 50, 'pagenumber': 1})}")
+            try:
+                hits = r.json()["docuLanguageListResources"] if r is not None else None
+            except (ValueError, KeyError, TypeError):
+                hits = None
+            if not hits:
+                self.problem(f"press search unavailable ({self.last_err or 'unreadable answer'})")
+                continue
+            self.working.add("press")
+            for x in hits:
+                d = to_dt(x.get("eventDate"))
+                if d and d >= self.since and x["docutype"]["code"] not in cfg.get("skip_types", []):
+                    found[f"{PRESS}/detail/en/{x['refCode'].lower().replace('/', '_')}"] = (x, d)
+        kept = unread = 0
+        for url, (x, d) in found.items():
+            pid = post_id(url)
+            if pid in self.archived or self.seen.get(pid, {}).get("off_topic"):
+                continue
+            doc = self.press_doc(url)
+            if doc is None:
+                unread += 1
+                continue
+            text = html_to_text(doc.get("htmlContent"))
+            if not on_topic(f"{doc.get('title')} {doc.get('subtitle') or ''}", text):
+                self.read[pid] = {"d": d.date().isoformat(), "at": today, "off_topic": True}
+                continue
+            self.add(url, title=doc.get("title"), published_at=d, content_html=doc.get("htmlContent"), lang="en",
+                     post_type=PRESS_TYPES.get(x["docutype"]["code"], "news"), method="press_api")
+            kept += 1
+        if unread >= 3 and unread * 2 >= len(found):
+            self.problem(f"{unread} of {len(found)} press items could not be opened")
+        self.log.append(f"press: {len(found)} found, {kept} new on topic")
 
     # --- sitemap (lastmod only tells us what changed; real date comes from the page)
     def sitemap(self, urls, depth=0):
@@ -295,7 +349,7 @@ class Site:
 
     # --- full article fetch / enrichment
     def needs_page(self, it):
-        return bool(it.get("needs_date") or len(html_to_text(it.get("content_html", ""))) < 400)
+        return it.get("method") != "press_api" and bool(it.get("needs_date") or len(html_to_text(it.get("content_html", ""))) < 400)
 
     def already_read(self, pid):
         """'dated' or 'undated' when opening the page again would tell us nothing new."""
@@ -327,6 +381,9 @@ class Site:
                 d = None
             if self.cfg.get("prefer_page_date"):   # Serbia: trafilatura picks wrong years; "Datum kreiranja" is right
                 d = page_date(html) or d
+            if self.cfg.get("date_selector"):      # Liberties: other stories' dates are on the page too
+                t = BeautifulSoup(html, "lxml").select_one(self.cfg["date_selector"])
+                d = to_dt(t.get("datetime")) if t else None
             it["published_at"] = d or page_date(html)
         if not it.get("title"):
             s = BeautifulSoup(html, "lxml")
@@ -360,6 +417,7 @@ class Site:
         if "rss" in m: self.rss(m["rss"])
         if "sitemap" in m: self.sitemap(m["sitemap"])
         if "listing" in m: self.listing(m["listing"])
+        if "press" in m: self.press(m["press"])
         out, pages, unopened, undated, skipped = [], 0, 0, 0, 0
         for key, it in self.items.items():
             pid = hashlib.sha1(key.encode()).hexdigest()[:16]
@@ -396,7 +454,7 @@ class Site:
                 "published_at": d.isoformat(),
                 "updated_at": it["updated_at"].isoformat() if it.get("updated_at") else None,
                 "language": it.get("lang") or self.lang,
-                "post_type": classify(it.get("source_type") if it.get("source_type") not in ("posts", "feed") else "",
+                "post_type": it.get("post_type") or classify(it.get("source_type") if it.get("source_type") not in ("posts", "feed") else "",
                                       it.get("categories"), path, title, text),
                 "source_type": it.get("source_type"),
                 "categories": sorted(set(it.get("categories") or [])),
@@ -482,6 +540,8 @@ def main():
     seen = json.loads(seen_file.read_text(encoding="utf-8")) if seen_file.exists() else {}
     archived = frozenset(p["id"] for p in json.loads(archive.read_text(encoding="utf-8"))) if archive.exists() else frozenset()
     known = (archived, seen) if a.skip_known else ()
+    # sources that are not national chapters carry their own name in sites.json
+    meta.update({c: {"organisation": s["organisation"], "group": s["group"]} for c, s in cfg.items() if "organisation" in s})
     sites = [Site(c, s, meta.get(c, {}), since, *known) for c, s in cfg.items() if not only or c in only]
     rows, report = [], []
     with cf.ThreadPoolExecutor(8) as ex:

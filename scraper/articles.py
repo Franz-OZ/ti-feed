@@ -15,7 +15,7 @@ from pathlib import Path
 import trafilatura
 
 from textrules import full_text, strip_shortcodes
-from ti_scraper import Site
+from ti_scraper import Site, html_to_text
 
 ROOT = Path(__file__).resolve().parent.parent
 POSTS, DB = ROOT / "docs" / "posts.json", ROOT / "data" / "ti_posts.db"
@@ -50,6 +50,11 @@ def fetch_texts(posts):
         site = Site(country, cfg[country], {}, None)
         got = {}
         for p in by_site[country]:
+            if "/presscorner/detail/" in p["url"]:      # that page is empty without a browser; the text comes from the press service
+                doc = site.press_doc(p["url"])
+                if doc:
+                    got[p["id"]] = full_text(html_to_text(doc.get("htmlContent")))
+                continue
             r = site.get(p["url"])
             if r is not None:
                 got[p["id"]] = full_text(strip_shortcodes(trafilatura.extract(r.text, url=p["url"], include_comments=False) or ""))

@@ -67,6 +67,15 @@ def story_key(r):
     return r["country"], re.sub(r"\W+", "", clean_title(r["title"], r["organisation"]).lower()), r["published_at"][:10]
 
 
+def told_before(r, state):
+    """EU-level sources publish the same thing twice, days apart: as news and as a publication or press release."""
+    if r["region_group"] != "EU sources":
+        return False
+    key, day = story_key(r)[:2], datetime.fromisoformat(r["published_at"])
+    return any(story_key(o)[:2] == key and abs(datetime.fromisoformat(o["published_at"]) - day) < timedelta(days=30)
+               for o in state.values() if o["country"] == r["country"])
+
+
 def is_quiet(dates, now):
     """No post for much longer than this site's usual gap (45 days when there is too little history)."""
     if not dates:
@@ -120,12 +129,12 @@ def main():
     if DB.exists():
         db = sqlite3.connect(DB)
         db.row_factory = sqlite3.Row
-        for r in db.execute("SELECT * FROM posts"):
+        for r in db.execute("SELECT * FROM posts ORDER BY published_at"):
             r = dict(r)
             if r["country"] in DROPPED or not web_link(r["url"]):
                 continue
             # the same story can turn up under a second address on a later run
-            if r["id"] not in state and story_key(r) in known:
+            if r["id"] not in state and (story_key(r) in known or told_before(r, state)):
                 continue
             known.add(story_key(r))
             r["title"] = r["title"] or r["url"]
