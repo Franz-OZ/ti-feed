@@ -61,6 +61,7 @@ summary: two or three sentences, 70 words at most, in plain and neutral English.
 - Use only what the post says. Add no background knowledge, and leave out anything you are unsure about.
 - Many posts make claims about named people and institutions. Say who makes each claim ("TI Hungary says…", "according to prosecutors…") and never state an allegation as a fact. Keep the legal stage exact: suspected, investigated, charged and convicted are different things.
 - Write names in Latin script. Give institutions, laws and parties their usual English name, or translate the name if there is none, and briefly say what they are when an outsider wouldn't know.
+- Don't guess whether a person is a man or a woman. Unless the text itself says he or she about them, repeat the name or title instead of using a pronoun.
 - Don't open with phrases like "This post" or "The article".
 - Refer to the chapter as "TI" plus its country, for example "TI Bulgaria" or "TI Serbia", unless it is known by a different name of its own, such as KDI, MANS or Delna. Refer to the EU-level sources as TI EU, Liberties and the Commission. In a speech or statement, name the speaker. Never translate or spell out its registered local name.
 - The text was copied from a web page by a program, so it can include menus, contact details, download links or cookie and map notices, and the article itself can be missing. Leave all of that out and never mention it, or what the post does not contain.
