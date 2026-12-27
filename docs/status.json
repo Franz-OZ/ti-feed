@@ -1,12 +1,12 @@
 {
- "run_at": "2026-12-27T12:01:40+00:00",
+ "run_at": "2026-12-27T20:54:03+00:00",
  "sites": {
   "Austria": {
    "site": "ti-austria.at",
    "state": "ok",
    "problems": [],
    "failed_runs": 0,
-   "last_ok": "2026-12-27T12:01:40+00:00",
+   "last_ok": "2026-12-27T20:54:03+00:00",
    "new_posts": 0,
    "history": [
     {
@@ -103,6 +103,10 @@
     },
     {
      "at": "2026-12-27T12:01:40+00:00",
+     "state": "ok"
+    },
+    {
+     "at": "2026-12-27T20:54:03+00:00",
      "state": "ok"
     }
    ],
@@ -114,7 +118,7 @@
    "state": "ok",
    "problems": [],
    "failed_runs": 0,
-   "last_ok": "2026-12-27T12:01:40+00:00",
+   "last_ok": "2026-12-27T20:54:03+00:00",
    "new_posts": 0,
    "history": [
     {
@@ -211,6 +215,10 @@
     },
     {
      "at": "2026-12-27T12:01:40+00:00",
+     "state": "ok"
+    },
+    {
+     "at": "2026-12-27T20:54:03+00:00",
      "state": "ok"
     }
    ],
@@ -222,7 +230,7 @@
    "state": "ok",
    "problems": [],
    "failed_runs": 0,
-   "last_ok": "2026-12-27T12:01:40+00:00",
+   "last_ok": "2026-12-27T20:54:03+00:00",
    "new_posts": 0,
    "history": [
     {
@@ -319,6 +327,10 @@
     },
     {
      "at": "2026-12-27T12:01:40+00:00",
+     "state": "ok"
+    },
+    {
+     "at": "2026-12-27T20:54:03+00:00",
      "state": "ok"
     }
    ],
@@ -327,9 +339,11 @@
   },
   "Bulgaria": {
    "site": "transparency.bg",
-   "state": "ok",
-   "problems": [],
-   "failed_runs": 0,
+   "state": "failed",
+   "problems": [
+    "news feed unavailable (HTTP 403)"
+   ],
+   "failed_runs": 1,
    "last_ok": "2026-12-27T12:01:40+00:00",
    "new_posts": 0,
    "history": [
@@ -428,6 +442,10 @@
     {
      "at": "2026-12-27T12:01:40+00:00",
      "state": "ok"
+    },
+    {
+     "at": "2026-12-27T20:54:03+00:00",
+     "state": "failed"
     }
    ],
    "last_post": "2026-12-11",
@@ -435,9 +453,16 @@
   },
   "Croatia": {
    "site": "transparency.hr",
-   "state": "ok",
-   "problems": [],
-   "failed_runs": 0,
+   "state": "failed",
+   "problems": [
+    "section 'novosti' unavailable (HTTP 403)",
+    "section 'tkosmo' unavailable (HTTP 403)",
+    "section 'priopcenja' unavailable (HTTP 403)",
+    "section 'radovi' unavailable (HTTP 403)",
+    "section 'antikorupcija' unavailable (HTTP 403)",
+    "section 'javnost' unavailable (HTTP 403)"
+   ],
+   "failed_runs": 1,
    "last_ok": "2026-12-27T12:01:40+00:00",
    "new_posts": 0,
    "history": [
@@ -536,6 +561,10 @@
     {
      "at": "2026-12-27T12:01:40+00:00",
      "state": "ok"
+    },
+    {
+     "at": "2026-12-27T20:54:03+00:00",
+     "state": "failed"
     }
    ],
    "last_post": null,
@@ -546,7 +575,7 @@
    "state": "ok",
    "problems": [],
    "failed_runs": 0,
-   "last_ok": "2026-12-27T12:01:40+00:00",
+   "last_ok": "2026-12-27T20:54:03+00:00",
    "new_posts": 0,
    "history": [
     {
@@ -643,6 +672,10 @@
     },
     {
      "at": "2026-12-27T12:01:40+00:00",
+     "state": "ok"
+    },
+    {
+     "at": "2026-12-27T20:54:03+00:00",
      "state": "ok"
     }
    ],
@@ -654,7 +687,7 @@
    "state": "ok",
    "problems": [],
    "failed_runs": 0,
-   "last_ok": "2026-12-27T12:01:40+00:00",
+   "last_ok": "2026-12-27T20:54:03+00:00",
    "new_posts": 0,
    "history": [
     {
@@ -751,6 +784,10 @@
     },
     {
      "at": "2026-12-27T12:01:40+00:00",
+     "state": "ok"
+    },
+    {
+     "at": "2026-12-27T20:54:03+00:00",
      "state": "ok"
     }
    ],
@@ -762,7 +799,7 @@
    "state": "ok",
    "problems": [],
    "failed_runs": 0,
-   "last_ok": "2026-12-27T12:01:40+00:00",
+   "last_ok": "2026-12-27T20:54:03+00:00",
    "new_posts": 0,
    "history": [
     {
@@ -859,6 +896,10 @@
     },
     {
      "at": "2026-12-27T12:01:40+00:00",
+     "state": "ok"
+    },
+    {
+     "at": "2026-12-27T20:54:03+00:00",
      "state": "ok"
     }
    ],
@@ -870,7 +911,7 @@
    "state": "ok",
    "problems": [],
    "failed_runs": 0,
-   "last_ok": "2026-12-27T12:01:40+00:00",
+   "last_ok": "2026-12-27T20:54:03+00:00",
    "new_posts": 0,
    "history": [
     {
@@ -915,6 +956,10 @@
     },
     {
      "at": "2026-12-27T12:01:40+00:00",
+     "state": "ok"
+    },
+    {
+     "at": "2026-12-27T20:54:03+00:00",
      "state": "ok"
     }
    ],
@@ -926,7 +971,7 @@
    "state": "ok",
    "problems": [],
    "failed_runs": 0,
-   "last_ok": "2026-12-27T12:01:40+00:00",
+   "last_ok": "2026-12-27T20:54:03+00:00",
    "new_posts": 0,
    "history": [
     {
@@ -1023,6 +1068,10 @@
     },
     {
      "at": "2026-12-27T12:01:40+00:00",
+     "state": "ok"
+    },
+    {
+     "at": "2026-12-27T20:54:03+00:00",
      "state": "ok"
     }
    ],
@@ -1034,7 +1083,7 @@
    "state": "ok",
    "problems": [],
    "failed_runs": 0,
-   "last_ok": "2026-12-27T12:01:40+00:00",
+   "last_ok": "2026-12-27T20:54:03+00:00",
    "new_posts": 0,
    "history": [
     {
@@ -1131,6 +1180,10 @@
     },
     {
      "at": "2026-12-27T12:01:40+00:00",
+     "state": "ok"
+    },
+    {
+     "at": "2026-12-27T20:54:03+00:00",
      "state": "ok"
     }
    ],
@@ -1142,7 +1195,7 @@
    "state": "ok",
    "problems": [],
    "failed_runs": 0,
-   "last_ok": "2026-12-27T12:01:40+00:00",
+   "last_ok": "2026-12-27T20:54:03+00:00",
    "new_posts": 0,
    "history": [
     {
@@ -1239,6 +1292,10 @@
     },
     {
      "at": "2026-12-27T12:01:40+00:00",
+     "state": "ok"
+    },
+    {
+     "at": "2026-12-27T20:54:03+00:00",
      "state": "ok"
     }
    ],
@@ -1247,9 +1304,12 @@
   },
   "Greece": {
    "site": "transparency.gr",
-   "state": "ok",
-   "problems": [],
-   "failed_runs": 0,
+   "state": "failed",
+   "problems": [
+    "list of post sections unavailable (HTTP 403)",
+    "section 'posts' unavailable (HTTP 403)"
+   ],
+   "failed_runs": 1,
    "last_ok": "2026-12-27T12:01:40+00:00",
    "new_posts": 0,
    "history": [
@@ -1348,6 +1408,10 @@
     {
      "at": "2026-12-27T12:01:40+00:00",
      "state": "ok"
+    },
+    {
+     "at": "2026-12-27T20:54:03+00:00",
+     "state": "failed"
     }
    ],
    "last_post": "2026-12-23",
@@ -1355,9 +1419,13 @@
   },
   "Hungary": {
    "site": "transparency.hu",
-   "state": "ok",
-   "problems": [],
-   "failed_runs": 0,
+   "state": "failed",
+   "problems": [
+    "news page /hirek/ unavailable (HTTP 403)",
+    "news page / unavailable (HTTP 403)",
+    "no post links found on the news page (layout changed or access blocked)"
+   ],
+   "failed_runs": 1,
    "last_ok": "2026-12-27T12:01:40+00:00",
    "new_posts": 0,
    "history": [
@@ -1456,6 +1524,10 @@
     {
      "at": "2026-12-27T12:01:40+00:00",
      "state": "ok"
+    },
+    {
+     "at": "2026-12-27T20:54:03+00:00",
+     "state": "failed"
     }
    ],
    "last_post": "2026-12-18",
@@ -1466,7 +1538,7 @@
    "state": "ok",
    "problems": [],
    "failed_runs": 0,
-   "last_ok": "2026-12-27T12:01:40+00:00",
+   "last_ok": "2026-12-27T20:54:03+00:00",
    "new_posts": 0,
    "history": [
     {
@@ -1563,6 +1635,10 @@
     },
     {
      "at": "2026-12-27T12:01:40+00:00",
+     "state": "ok"
+    },
+    {
+     "at": "2026-12-27T20:54:03+00:00",
      "state": "ok"
     }
    ],
@@ -1571,9 +1647,13 @@
   },
   "Italy": {
    "site": "www.transparency.it",
-   "state": "ok",
-   "problems": [],
-   "failed_runs": 0,
+   "state": "failed",
+   "problems": [
+    "news page /informati/news unavailable (HTTP 403)",
+    "news page /informati/blog unavailable (HTTP 403)",
+    "no post links found on the news page (layout changed or access blocked)"
+   ],
+   "failed_runs": 1,
    "last_ok": "2026-12-27T12:01:40+00:00",
    "new_posts": 0,
    "history": [
@@ -1672,6 +1752,10 @@
     {
      "at": "2026-12-27T12:01:40+00:00",
      "state": "ok"
+    },
+    {
+     "at": "2026-12-27T20:54:03+00:00",
+     "state": "failed"
     }
    ],
    "last_post": "2026-12-18",
@@ -1682,7 +1766,7 @@
    "state": "ok",
    "problems": [],
    "failed_runs": 0,
-   "last_ok": "2026-12-27T12:01:40+00:00",
+   "last_ok": "2026-12-27T20:54:03+00:00",
    "new_posts": 0,
    "history": [
     {
@@ -1779,6 +1863,10 @@
     },
     {
      "at": "2026-12-27T12:01:40+00:00",
+     "state": "ok"
+    },
+    {
+     "at": "2026-12-27T20:54:03+00:00",
      "state": "ok"
     }
    ],
@@ -1790,8 +1878,8 @@
    "state": "ok",
    "problems": [],
    "failed_runs": 0,
-   "last_ok": "2026-12-27T12:01:40+00:00",
-   "new_posts": 0,
+   "last_ok": "2026-12-27T20:54:03+00:00",
+   "new_posts": 1,
    "history": [
     {
      "at": "2026-12-21T22:29:19+00:00",
@@ -1888,9 +1976,13 @@
     {
      "at": "2026-12-27T12:01:40+00:00",
      "state": "ok"
+    },
+    {
+     "at": "2026-12-27T20:54:03+00:00",
+     "state": "ok"
     }
    ],
-   "last_post": "2026-12-19",
+   "last_post": "2026-12-27",
    "quiet": false
   },
   "Liberties": {
@@ -1898,7 +1990,7 @@
    "state": "ok",
    "problems": [],
    "failed_runs": 0,
-   "last_ok": "2026-12-27T12:01:40+00:00",
+   "last_ok": "2026-12-27T20:54:03+00:00",
    "new_posts": 0,
    "history": [
     {
@@ -1943,6 +2035,10 @@
     },
     {
      "at": "2026-12-27T12:01:40+00:00",
+     "state": "ok"
+    },
+    {
+     "at": "2026-12-27T20:54:03+00:00",
      "state": "ok"
     }
    ],
@@ -1954,7 +2050,7 @@
    "state": "ok",
    "problems": [],
    "failed_runs": 0,
-   "last_ok": "2026-12-27T12:01:40+00:00",
+   "last_ok": "2026-12-27T20:54:03+00:00",
    "new_posts": 0,
    "history": [
     {
@@ -2051,6 +2147,10 @@
     },
     {
      "at": "2026-12-27T12:01:40+00:00",
+     "state": "ok"
+    },
+    {
+     "at": "2026-12-27T20:54:03+00:00",
      "state": "ok"
     }
    ],
@@ -2062,7 +2162,7 @@
    "state": "ok",
    "problems": [],
    "failed_runs": 0,
-   "last_ok": "2026-12-27T12:01:40+00:00",
+   "last_ok": "2026-12-27T20:54:03+00:00",
    "new_posts": 0,
    "history": [
     {
@@ -2159,6 +2259,10 @@
     },
     {
      "at": "2026-12-27T12:01:40+00:00",
+     "state": "ok"
+    },
+    {
+     "at": "2026-12-27T20:54:03+00:00",
      "state": "ok"
     }
    ],
@@ -2170,7 +2274,7 @@
    "state": "ok",
    "problems": [],
    "failed_runs": 0,
-   "last_ok": "2026-12-27T12:01:40+00:00",
+   "last_ok": "2026-12-27T20:54:03+00:00",
    "new_posts": 0,
    "history": [
     {
@@ -2267,6 +2371,10 @@
     },
     {
      "at": "2026-12-27T12:01:40+00:00",
+     "state": "ok"
+    },
+    {
+     "at": "2026-12-27T20:54:03+00:00",
      "state": "ok"
     }
    ],
@@ -2278,7 +2386,7 @@
    "state": "ok",
    "problems": [],
    "failed_runs": 0,
-   "last_ok": "2026-12-27T12:01:40+00:00",
+   "last_ok": "2026-12-27T20:54:03+00:00",
    "new_posts": 0,
    "history": [
     {
@@ -2375,6 +2483,10 @@
     },
     {
      "at": "2026-12-27T12:01:40+00:00",
+     "state": "ok"
+    },
+    {
+     "at": "2026-12-27T20:54:03+00:00",
      "state": "ok"
     }
    ],
@@ -2386,7 +2498,7 @@
    "state": "ok",
    "problems": [],
    "failed_runs": 0,
-   "last_ok": "2026-12-27T12:01:40+00:00",
+   "last_ok": "2026-12-27T20:54:03+00:00",
    "new_posts": 0,
    "history": [
     {
@@ -2483,6 +2595,10 @@
     },
     {
      "at": "2026-12-27T12:01:40+00:00",
+     "state": "ok"
+    },
+    {
+     "at": "2026-12-27T20:54:03+00:00",
      "state": "ok"
     }
    ],
@@ -2491,9 +2607,12 @@
   },
   "North Macedonia": {
    "site": "transparency.mk",
-   "state": "ok",
-   "problems": [],
-   "failed_runs": 0,
+   "state": "failed",
+   "problems": [
+    "list of post sections unavailable (HTTP 403)",
+    "section 'posts' unavailable (HTTP 403)"
+   ],
+   "failed_runs": 1,
    "last_ok": "2026-12-27T12:01:40+00:00",
    "new_posts": 0,
    "history": [
@@ -2592,6 +2711,10 @@
     {
      "at": "2026-12-27T12:01:40+00:00",
      "state": "ok"
+    },
+    {
+     "at": "2026-12-27T20:54:03+00:00",
+     "state": "failed"
     }
    ],
    "last_post": "2026-12-16",
@@ -2602,7 +2725,7 @@
    "state": "ok",
    "problems": [],
    "failed_runs": 0,
-   "last_ok": "2026-12-27T12:01:40+00:00",
+   "last_ok": "2026-12-27T20:54:03+00:00",
    "new_posts": 0,
    "history": [
     {
@@ -2699,6 +2822,10 @@
     },
     {
      "at": "2026-12-27T12:01:40+00:00",
+     "state": "ok"
+    },
+    {
+     "at": "2026-12-27T20:54:03+00:00",
      "state": "ok"
     }
    ],
@@ -2710,7 +2837,7 @@
    "state": "ok",
    "problems": [],
    "failed_runs": 0,
-   "last_ok": "2026-12-27T12:01:40+00:00",
+   "last_ok": "2026-12-27T20:54:03+00:00",
    "new_posts": 0,
    "history": [
     {
@@ -2807,6 +2934,10 @@
     },
     {
      "at": "2026-12-27T12:01:40+00:00",
+     "state": "ok"
+    },
+    {
+     "at": "2026-12-27T20:54:03+00:00",
      "state": "ok"
     }
    ],
@@ -2815,9 +2946,11 @@
   },
   "Serbia": {
    "site": "www.transparentnost.org.rs",
-   "state": "ok",
-   "problems": [],
-   "failed_runs": 0,
+   "state": "failed",
+   "problems": [
+    "no post links found on the news page (layout changed or access blocked)"
+   ],
+   "failed_runs": 1,
    "last_ok": "2026-12-27T12:01:40+00:00",
    "new_posts": 0,
    "history": [
@@ -2916,6 +3049,10 @@
     {
      "at": "2026-12-27T12:01:40+00:00",
      "state": "ok"
+    },
+    {
+     "at": "2026-12-27T20:54:03+00:00",
+     "state": "failed"
     }
    ],
    "last_post": "2026-12-26",
@@ -2926,7 +3063,7 @@
    "state": "ok",
    "problems": [],
    "failed_runs": 0,
-   "last_ok": "2026-12-27T12:01:40+00:00",
+   "last_ok": "2026-12-27T20:54:03+00:00",
    "new_posts": 0,
    "history": [
     {
@@ -3023,6 +3160,10 @@
     },
     {
      "at": "2026-12-27T12:01:40+00:00",
+     "state": "ok"
+    },
+    {
+     "at": "2026-12-27T20:54:03+00:00",
      "state": "ok"
     }
    ],
@@ -3031,9 +3172,12 @@
   },
   "Slovenia": {
    "site": "www.transparency.si",
-   "state": "ok",
-   "problems": [],
-   "failed_runs": 0,
+   "state": "failed",
+   "problems": [
+    "news page /novice/ unavailable (HTTP 403)",
+    "no post links found on the news page (layout changed or access blocked)"
+   ],
+   "failed_runs": 1,
    "last_ok": "2026-12-27T12:01:40+00:00",
    "new_posts": 0,
    "history": [
@@ -3132,6 +3276,10 @@
     {
      "at": "2026-12-27T12:01:40+00:00",
      "state": "ok"
+    },
+    {
+     "at": "2026-12-27T20:54:03+00:00",
+     "state": "failed"
     }
    ],
    "last_post": "2026-12-09",
@@ -3139,9 +3287,12 @@
   },
   "Spain": {
    "site": "transparencia.org.es",
-   "state": "ok",
-   "problems": [],
-   "failed_runs": 0,
+   "state": "failed",
+   "problems": [
+    "list of post sections unavailable (HTTP 403)",
+    "section 'posts' unavailable (HTTP 403)"
+   ],
+   "failed_runs": 1,
    "last_ok": "2026-12-27T12:01:40+00:00",
    "new_posts": 0,
    "history": [
@@ -3240,6 +3391,10 @@
     {
      "at": "2026-12-27T12:01:40+00:00",
      "state": "ok"
+    },
+    {
+     "at": "2026-12-27T20:54:03+00:00",
+     "state": "failed"
     }
    ],
    "last_post": "2026-12-18",
@@ -3250,7 +3405,7 @@
    "state": "ok",
    "problems": [],
    "failed_runs": 0,
-   "last_ok": "2026-12-27T12:01:40+00:00",
+   "last_ok": "2026-12-27T20:54:03+00:00",
    "new_posts": 0,
    "history": [
     {
@@ -3347,6 +3502,10 @@
     },
     {
      "at": "2026-12-27T12:01:40+00:00",
+     "state": "ok"
+    },
+    {
+     "at": "2026-12-27T20:54:03+00:00",
      "state": "ok"
     }
    ],
@@ -3358,7 +3517,7 @@
    "state": "ok",
    "problems": [],
    "failed_runs": 0,
-   "last_ok": "2026-12-27T12:01:40+00:00",
+   "last_ok": "2026-12-27T20:54:03+00:00",
    "new_posts": 0,
    "history": [
     {
@@ -3404,6 +3563,10 @@
     {
      "at": "2026-12-27T12:01:40+00:00",
      "state": "ok"
+    },
+    {
+     "at": "2026-12-27T20:54:03+00:00",
+     "state": "ok"
     }
    ],
    "last_post": "2026-12-01",
@@ -3414,7 +3577,7 @@
    "state": "ok",
    "problems": [],
    "failed_runs": 0,
-   "last_ok": "2026-12-27T12:01:40+00:00",
+   "last_ok": "2026-12-27T20:54:03+00:00",
    "new_posts": 0,
    "history": [
     {
@@ -3511,6 +3674,10 @@
     },
     {
      "at": "2026-12-27T12:01:40+00:00",
+     "state": "ok"
+    },
+    {
+     "at": "2026-12-27T20:54:03+00:00",
      "state": "ok"
     }
    ],
